@@ -65,7 +65,7 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Bus & Commercial Dashcams',
       badge: 'TOP TRENDING 2025',
       badgeColor: '#0284c7',
-      image: '/assets/products/mb-bus-black-box-smart-thumb.png',
+      image: '/assets/products/mb-bus-black-box-smart-3d.png',
       slug: 'mb-bus-black-box-smart',
       specs: ['Dual 1080P Road & Cabin Sync', 'DC 9V–36V Clamped Voltage', 'Dual Supercapacitors (-20°C to +75°C)', 'Lockable Anti-Tamper SD Bay'],
       desc: 'Industry benchmark dual-lens transit camera synchronized for commercial passenger coaches and interstate bus fleets.'
@@ -76,21 +76,21 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Driver Monitoring & ADAS',
       badge: 'NEURAL AI VISION',
       badgeColor: '#00b4d8',
-      image: '/assets/products/mb-dms-driver-monitoring-system-thumb.png',
+      image: '/assets/products/mb-dms-driver-monitoring-system-3d.png',
       slug: 'mb-black-box-dms',
       specs: ['Infrared 940nm Night Eye Tracking', 'Drowsiness & Micro-Sleep Alarm', 'Mobile Phone Distraction Alert', 'In-Cabin Spoken Voice Speaker'],
       desc: 'Edge neural computer vision detecting fatigue, yawning, and distractions in pitch-dark night cabins.'
     },
     {
       id: 'trend-3',
-      title: 'MB Car Dash Z1 4K UHD',
+      title: 'MB Car Black Box C2 Dual UHD',
       category: 'Car & Light Vehicle Dashcams',
-      badge: '4K SONY STARVIS 2',
+      badge: 'DUAL ULTRA HD',
       badgeColor: '#10b981',
-      image: '/assets/products/mb-car-dash-z1-thumb.png',
-      slug: 'mb-car-dash-z1',
-      specs: ['4K UHD Low-Light Optical Sensor', 'Emergency G-Sensor File Lock', 'Supercapacitor Heat Endurance', 'Mobile WiFi Instant Clip Export'],
-      desc: 'Aerodynamic windshield dashcam engineered for high thermal resilience without volatile lithium batteries.'
+      image: '/assets/products/mb-car-black-box-c2-3d.png',
+      slug: 'mb-car-black-box-c2',
+      specs: ['Dual-Lens Road & Cabin Sensor', 'Emergency G-Sensor File Lock', 'Supercapacitor Heat Endurance', 'Mobile WiFi Instant Clip Export'],
+      desc: 'Discreet stealth windshield dashcam engineered for high thermal resilience without volatile lithium batteries.'
     }
   ];
 
@@ -102,7 +102,7 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Bus & Multi-Channel MDVR',
       badge: 'NEW 2025 LAUNCH',
       badgeColor: '#ef4444',
-      image: '/assets/products/mb-bus-black-box-t4-thumb.png',
+      image: '/assets/products/mb-bus-black-box-t4-3d.png',
       slug: 'mb-bus-black-box-t4',
       specs: ['4-Channel Synchronized Video', 'GX12 Threaded Aviation Couplings', 'Heavy Metal Vibration-Damped Enclosure', 'Panic NC GPIO Emergency Output'],
       desc: 'Heavy-duty 4-channel vehicle recording hub engineered for heavy freight trailers and city transit buses.'
@@ -113,7 +113,7 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Accessories & Exterior Optics',
       badge: 'IP68 WEATHERPROOF',
       badgeColor: '#38bdf8',
-      image: '/assets/products/ahd-1080p-vehicle-cameras-thumb.jpg',
+      image: '/assets/products/ahd-1080p-vehicle-cameras-3d.png',
       slug: 'ahd-1080p-vehicle-cameras',
       specs: ['Full HD 1080P Metal Housing', 'IP68 Immersion & Wash Proof', 'Starlight Night Headlight Glare Shield', 'Wide 140° Optical Field of View'],
       desc: 'Rugged exterior side and reverse cameras built to endure harsh monsoons, road grit, and power washers.'
@@ -124,7 +124,7 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Vehicle Sensors & Radar',
       badge: 'COMMERCIAL RADAR',
       badgeColor: '#f59e0b',
-      image: '/assets/products/bus-and-truck-parking-sensors-thumb.jpg',
+      image: '/assets/products/mb-parking-sensor-3d.png',
       slug: 'bus-and-truck-parking-sensors',
       specs: ['Heavy-Duty Ultrasonic Transducers', '0.3m to 2.5m Precision Detection', 'In-Cabin Graduated Buzzer Warning', 'DC 12V–36V Commercial Feed'],
       desc: 'Eliminates dangerous trailer rear blind spots during warehouse cargo dock reversing maneuvers.'
@@ -139,7 +139,7 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Next-Gen Intelligent Telematics',
       badge: 'COMING SOON • Q2 2025',
       badgeColor: '#8b5cf6',
-      image: '/assets/products/mb-accessories-thumb.png',
+      image: '/assets/products/mb-bus-black-box-t4-3d.png',
       slug: 'mb-accessories',
       specs: ['Govt. NavIC / IRNSS Satellite Receiver', 'Dual 4G M2M eSIM Cloud Sync', '8-Channel AI MDVR Architecture', 'Up to 2TB Shock-Isolated SSD Storage'],
       desc: 'Next-generation intelligent vehicle surveillance gateway meeting IS 16833:2018 national fleet standards.'
@@ -150,7 +150,7 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Motorcycle & Delivery Fleets',
       badge: 'NEXT-GEN HARDWARE',
       badgeColor: '#ec4899',
-      image: '/assets/products/mb-bike-black-box-smart-thumb.png',
+      image: '/assets/products/mb-bike-black-box-smart-3d.png',
       slug: 'mb-bike-black-box-smart',
       specs: ['Front & Rear Dual 4K UHD Lenses', 'IP67 Submersible Weather Seal', 'Ignition Auto-On Loop Start', 'Vibration Damped Motorcycle Mounts'],
       desc: 'High-endurance optical recording engineered specifically for two-wheeler logistics and delivery motorbikes.'
@@ -161,7 +161,7 @@ export default function HomePage({ onOpenOrder }) {
       category: 'Driver Monitoring & ADAS',
       badge: 'ADVANCED AI VISION',
       badgeColor: '#06b6d4',
-      image: '/assets/products/adas-cameras-thumb.png',
+      image: '/assets/products/adas-cameras-3d.png',
       slug: 'adas-cameras',
       specs: ['Forward Collision Warning (FCW)', 'Lane Departure Drift Alert (LDW)', 'Millisecond Edge AI Processing', 'Direct Aviation Harness Interface'],
       desc: 'High-precision computer vision neural model delivering real-time auditory warnings on unlit Indian national highways.'
@@ -518,7 +518,7 @@ export default function HomePage({ onOpenOrder }) {
             {/* Box 1: Car Dash Cameras */}
             <Link to="/products/car" className="category-browse-box">
               <div className="category-browse-media">
-                <img src="/assets/products/mb-car-dash-z1-thumb.png" alt="Car Dash Cameras" loading="lazy" />
+                <img src="/assets/products/mb-car-dash-z1-3d.png" alt="Car Dash Cameras" loading="lazy" />
               </div>
               <div className="category-browse-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -538,7 +538,7 @@ export default function HomePage({ onOpenOrder }) {
             {/* Box 2: Bus Dash Cameras */}
             <Link to="/products/bus" className="category-browse-box">
               <div className="category-browse-media">
-                <img src="/assets/products/mb-bus-black-box-smart-thumb.png" alt="Bus Dash Cameras" loading="lazy" />
+                <img src="/assets/products/mb-bus-black-box-smart-3d.png" alt="Bus Dash Cameras" loading="lazy" />
               </div>
               <div className="category-browse-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -558,7 +558,7 @@ export default function HomePage({ onOpenOrder }) {
             {/* Box 3: Bike Dash Cameras */}
             <Link to="/products/bike" className="category-browse-box">
               <div className="category-browse-media">
-                <img src="/assets/products/mb-bike-black-box-smart-thumb.png" alt="Bike Dash Cameras" loading="lazy" />
+                <img src="/assets/products/mb-bike-black-box-smart-3d.png" alt="Bike Dash Cameras" loading="lazy" />
               </div>
               <div className="category-browse-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -578,7 +578,7 @@ export default function HomePage({ onOpenOrder }) {
             {/* Box 4: Memory Devices */}
             <Link to="/products/storage" className="category-browse-box">
               <div className="category-browse-media">
-                <img src="/assets/products/high-speed-memory-card-128gb-thumb.png" alt="Memory Devices" loading="lazy" />
+                <img src="/assets/products/memory-storage-devices-3d.png" alt="Memory Devices" loading="lazy" />
               </div>
               <div className="category-browse-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -598,7 +598,7 @@ export default function HomePage({ onOpenOrder }) {
             {/* Box 5: Sensors & Radar */}
             <Link to="/products/sensors" className="category-browse-box">
               <div className="category-browse-media">
-                <img src="/assets/products/bus-and-truck-parking-sensors-thumb.jpg" alt="Sensors & Radar" loading="lazy" />
+                <img src="/assets/products/mb-parking-sensor-3d.png" alt="Sensors & Radar" loading="lazy" />
               </div>
               <div className="category-browse-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -618,7 +618,7 @@ export default function HomePage({ onOpenOrder }) {
             {/* Box 6: Cables & Connectors */}
             <Link to="/products/accessories" className="category-browse-box">
               <div className="category-browse-media">
-                <img src="/assets/products/aviation-cable-15m-thumb.png" alt="Aviation Cables" loading="lazy" />
+                <img src="/assets/products/aviation-cable-3d.png" alt="Aviation Cables" loading="lazy" />
               </div>
               <div className="category-browse-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -638,7 +638,7 @@ export default function HomePage({ onOpenOrder }) {
             {/* Box 7: Other Accessories & Spares */}
             <Link to="/products/accessories" className="category-browse-box">
               <div className="category-browse-media">
-                <img src="/assets/products/mb-accessories-thumb.png" alt="Other Accessories" loading="lazy" />
+                <img src="/assets/products/7-display-stand-3d.png" alt="Other Accessories" loading="lazy" />
               </div>
               <div className="category-browse-body">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -785,11 +785,127 @@ export default function HomePage({ onOpenOrder }) {
 
           <VideoShowcaseSlider />
 
-          <div style={{ textAlign: 'center', marginTop: '36px' }}>
-            <Link to="/gallery" className="btn btn-secondary" style={{ backgroundColor: '#0f172d', color: '#38bdf8', borderColor: '#1e293b' }}>
-              <span>Explore Complete Video & Event Gallery</span>
-              <ArrowRight size={16} />
-            </Link>
+          {/* 3 Dedicated Media & Gallery Hub Cards */}
+          <div style={{ marginTop: '54px', paddingTop: '40px', borderTop: '1px solid #1e293b' }}>
+            <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+              <span className="section-eyebrow section-eyebrow-dark">OFFICIAL MEDIA ARCHIVE</span>
+              <h3 style={{ fontSize: '1.625rem', fontWeight: 800, color: '#ffffff', margin: '4px 0 8px 0' }}>
+                Products, People & Field Milestones
+              </h3>
+              <p style={{ color: '#94a3b8', fontSize: '0.90625rem', maxWidth: '680px', margin: '0 auto', lineHeight: 1.55 }}>
+                Browse self-hosted unboxings and driver monitoring demonstrations, preserved event photographs from the MB Dashcam archive, and field chassis installations.
+              </p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+              {/* Card 1: Video Gallery */}
+              <div
+                style={{
+                  background: 'linear-gradient(145deg, #0d162d 0%, #080f20 100%)',
+                  border: '1px solid #1e293b',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  transition: 'transform 0.25s ease, border-color 0.25s ease'
+                }}
+              >
+                <div style={{ height: '180px', position: 'relative', overflow: 'hidden', backgroundColor: '#000000' }}>
+                  <img src="/assets/videos/truck-camera-poster.jpg" alt="Video Gallery" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '46px', height: '46px', borderRadius: '50%', backgroundColor: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', boxShadow: '0 4px 14px rgba(2, 132, 199, 0.5)' }}>
+                      <Play size={20} fill="currentColor" />
+                    </div>
+                  </div>
+                  <span style={{ position: 'absolute', top: '12px', left: '12px', backgroundColor: 'rgba(7,12,24,0.85)', color: '#38bdf8', padding: '4px 10px', borderRadius: '6px', fontSize: '0.6875rem', fontWeight: 800, letterSpacing: '0.04em' }}>
+                    VIDEO VAULT & STREAMS (8)
+                  </span>
+                </div>
+                <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                  <h4 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
+                    Product Video Gallery
+                  </h4>
+                  <p style={{ fontSize: '0.84375rem', color: '#94a3b8', lineHeight: 1.55, margin: '0 0 18px 0', flexGrow: 1 }}>
+                    Watch self-hosted field vault footage and external YouTube telematics streams, 4G cloud fleet tracking, and live AI driver monitoring prompts.
+                  </p>
+                  <Link to="/video-gallery" className="btn btn-primary btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
+                    <span>Open Video Gallery (8)</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Card 2: Event Gallery */}
+              <div
+                style={{
+                  background: 'linear-gradient(145deg, #0d162d 0%, #080f20 100%)',
+                  border: '1px solid #1e293b',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  transition: 'transform 0.25s ease, border-color 0.25s ease'
+                }}
+              >
+                <div style={{ height: '180px', position: 'relative', overflow: 'hidden', backgroundColor: '#000000' }}>
+                  <img src="/assets/events/event-1.webp" alt="Event Gallery" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <span style={{ position: 'absolute', top: '12px', left: '12px', backgroundColor: 'rgba(7,12,24,0.85)', color: '#38bdf8', padding: '4px 10px', borderRadius: '6px', fontSize: '0.6875rem', fontWeight: 800, letterSpacing: '0.04em' }}>
+                    EVENT GALLERY
+                  </span>
+                </div>
+                <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                  <h4 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
+                    Corporate Event Gallery
+                  </h4>
+                  <p style={{ fontSize: '0.84375rem', color: '#94a3b8', lineHeight: 1.55, margin: '0 0 18px 0', flexGrow: 1 }}>
+                    Preserved historical photographs from the MB Dashcam archive: Auto Expo exhibitions, SRTC depot workshops, and OEM alliances.
+                  </p>
+                  <Link to="/event-gallery" className="btn btn-secondary btn-sm" style={{ width: '100%', justifyContent: 'center', backgroundColor: '#0f172d', color: '#38bdf8', borderColor: '#1e293b' }}>
+                    <span>Browse Event Photos</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Card 3: Photo & Installation Gallery */}
+              <div
+                style={{
+                  background: 'linear-gradient(145deg, #0d162d 0%, #080f20 100%)',
+                  border: '1px solid #1e293b',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  transition: 'transform 0.25s ease, border-color 0.25s ease'
+                }}
+              >
+                <div style={{ height: '180px', position: 'relative', overflow: 'hidden', backgroundColor: '#000000' }}>
+                  <img src="/assets/branding/about-hero-image.png" alt="Photo Gallery" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <span style={{ position: 'absolute', top: '12px', left: '12px', backgroundColor: 'rgba(7,12,24,0.85)', color: '#38bdf8', padding: '4px 10px', borderRadius: '6px', fontSize: '0.6875rem', fontWeight: 800, letterSpacing: '0.04em' }}>
+                    PHOTO GALLERY
+                  </span>
+                </div>
+                <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
+                  <h4 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
+                    Photo & Installation Gallery
+                  </h4>
+                  <p style={{ fontSize: '0.84375rem', color: '#94a3b8', lineHeight: 1.55, margin: '0 0 18px 0', flexGrow: 1 }}>
+                    Field photographic evidence of coach windshield mountings, concealed wiring conduits, and hardware rig anatomy.
+                  </p>
+                  <Link to="/photo-gallery" className="btn btn-secondary btn-sm" style={{ width: '100%', justifyContent: 'center', backgroundColor: '#0f172d', color: '#38bdf8', borderColor: '#1e293b' }}>
+                    <span>Inspect Installations</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ textAlign: 'center', marginTop: '36px' }}>
+              <Link to="/gallery" className="btn btn-secondary" style={{ backgroundColor: '#0f172d', color: '#38bdf8', borderColor: '#1e293b' }}>
+                <span>Explore Complete Media & Field Vault</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

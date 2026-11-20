@@ -15,14 +15,15 @@
       "Accurate real-time distance calculation to prevent rear-end collisions",
       "Instant audible chime alerts when unintentional lane drift occurs"
     ],
-    "image": "/assets/products/mb-accessories-thumb.png",
+    "image": "/assets/products/adas-cameras-3d.png",
     "gallery": [
+      "/assets/products/adas-cameras-3d.png",
       "/assets/products/mb-accessories-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "Adas Cameras",
-    "thumbnail": "/assets/products/mb-accessories-thumb.png"
+    "thumbnail": "/assets/products/adas-cameras-3d.png"
   },
   {
     "id": 926,
@@ -43,15 +44,16 @@
       "Heavy-duty waterproof sensors endure road salt, power washes, and extreme weather",
       "Clear metric distance readout alerts drivers in real-time to avoid collisions"
     ],
-    "image": "/assets/products/mb-parking-sensor-thumb.png",
+    "image": "/assets/products/mb-parking-sensor-3d.png",
     "gallery": [
+      "/assets/products/mb-parking-sensor-3d.png",
       "/assets/products/mb-parking-sensor-thumb.png",
       "/assets/products/mb-parking-sensor-gallery-1.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Parking Sensor",
-    "thumbnail": "/assets/products/mb-parking-sensor-thumb.png"
+    "thumbnail": "/assets/products/mb-parking-sensor-3d.png"
   },
   {
     "id": 927,
@@ -72,8 +74,9 @@
       "Synchronized front and rear recording records tailgaters and forward hazards",
       "Automated ignition start-stop eliminates the need for manual battery charging"
     ],
-    "image": "/assets/products/mb-bike-black-box-smart-thumb.png",
+    "image": "/assets/products/mb-bike-black-box-smart-3d.png",
     "gallery": [
+      "/assets/products/mb-bike-black-box-smart-3d.png",
       "/assets/products/mb-bike-black-box-smart-thumb.png",
       "/assets/products/mb-bike-black-box-smart-gallery-1.jpg",
       "/assets/products/mb-bike-black-box-smart-gallery-2.jpg",
@@ -83,7 +86,7 @@
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Bike Black Box Smart",
-    "thumbnail": "/assets/products/mb-bike-black-box-smart-thumb.png"
+    "thumbnail": "/assets/products/mb-bike-black-box-smart-3d.png"
   },
   {
     "id": 2258,
@@ -101,14 +104,15 @@
       "Maximum storage duration for long-haul interstate buses and container trucks",
       "Engineered for thousands of continuous overwrite hours without degradation"
     ],
-    "image": "/assets/products/memory-storage-devices-thumb.png",
+    "image": "/assets/products/memory-storage-devices-3d.png",
     "gallery": [
+      "/assets/products/memory-storage-devices-3d.png",
       "/assets/products/memory-storage-devices-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "High Speed Memory Card 256GB",
-    "thumbnail": "/assets/products/memory-storage-devices-thumb.png"
+    "thumbnail": "/assets/products/memory-storage-devices-3d.png"
   },
   {
     "id": 2544,
@@ -128,8 +132,9 @@
       "Active infrared illumination ensures 24/7 day and night tracking reliability",
       "Compact stealth form factor mounts cleanly on A-pillar or dashboard"
     ],
-    "image": "/assets/products/mb-dms-driver-monitoring-system-thumb.png",
+    "image": "/assets/products/mb-dms-driver-monitoring-system-3d.png",
     "gallery": [
+      "/assets/products/mb-dms-driver-monitoring-system-3d.png",
       "/assets/products/mb-dms-driver-monitoring-system-thumb.png",
       "/assets/products/mb-dms-driver-monitoring-system-gallery-1.jpg",
       "/assets/products/mb-dms-driver-monitoring-system-gallery-2.jpg",
@@ -142,7 +147,7 @@
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB DMS (Driver Monitoring System)",
-    "thumbnail": "/assets/products/mb-dms-driver-monitoring-system-thumb.png"
+    "thumbnail": "/assets/products/mb-dms-driver-monitoring-system-3d.png"
   },
   {
     "id": 2545,
@@ -163,14 +168,15 @@
       "Rugged windscreen mount resistant to high cabin temperatures",
       "Seamless loop recording with automatic timestamp and emergency lock"
     ],
-    "image": "/assets/products/mb-bus-black-box-1-thumb.png",
+    "image": "/assets/products/mb-bus-black-box-1-3d.png",
     "gallery": [
+      "/assets/products/mb-bus-black-box-1-3d.png",
       "/assets/products/mb-bus-black-box-1-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Bus Black Box 1",
-    "thumbnail": "/assets/products/mb-bus-black-box-1-thumb.png"
+    "thumbnail": "/assets/products/mb-bus-black-box-1-3d.png"
   },
   {
     "id": 2575,
@@ -191,14 +197,15 @@
       "Built-in G-Sensor automatically locks collision and sudden braking events",
       "Locking aviation cable harness immune to engine and road vibrations"
     ],
-    "image": "/assets/products/mb-bus-black-box-t2-thumb.png",
+    "image": "/assets/products/mb-bus-black-box-1-3d.png",
     "gallery": [
+      "/assets/products/mb-bus-black-box-1-3d.png",
       "/assets/products/mb-bus-black-box-t2-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Bus Black Box T2",
-    "thumbnail": "/assets/products/mb-bus-black-box-t2-thumb.png"
+    "thumbnail": "/assets/products/mb-bus-black-box-1-3d.png"
   },
   {
     "id": 2576,
@@ -225,8 +232,9 @@
       "Reverse gear trigger with full-screen parking guideline assistance",
       "Automotive DC 9V-36V wide-input protection with heavy vehicle surge clamping"
     ],
-    "image": "/assets/products/mb-bus-black-box-smart-thumb.png",
+    "image": "/assets/products/mb-bus-black-box-smart-3d.png",
     "gallery": [
+      "/assets/products/mb-bus-black-box-smart-3d.png",
       "/assets/products/mb-bus-black-box-smart-thumb.png",
       "/assets/products/mb-bus-black-box-smart-gallery-1.jpg",
       "/assets/products/mb-bus-black-box-smart-gallery-2.png",
@@ -235,7 +243,7 @@
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Bus Black Box Smart",
-    "thumbnail": "/assets/products/mb-bus-black-box-smart-thumb.png"
+    "thumbnail": "/assets/products/mb-bus-black-box-smart-3d.png"
   },
   {
     "id": 2577,
@@ -258,8 +266,9 @@
       "Key-locked memory enclosure preventing unauthorized driver tampering",
       "Synchronized multi-channel video playback with incident timeline indexing"
     ],
-    "image": "/assets/products/mb-bus-black-box-t4-thumb.png",
+    "image": "/assets/products/mb-bus-black-box-t4-3d.png",
     "gallery": [
+      "/assets/products/mb-bus-black-box-t4-3d.png",
       "/assets/products/mb-bus-black-box-t4-thumb.png",
       "/assets/products/mb-bus-black-box-t4-gallery-1.png",
       "/assets/products/mb-bus-black-box-t4-gallery-2.png"
@@ -267,7 +276,7 @@
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Bus Black Box T4",
-    "thumbnail": "/assets/products/mb-bus-black-box-t4-thumb.png"
+    "thumbnail": "/assets/products/mb-bus-black-box-t4-3d.png"
   },
   {
     "id": 2578,
@@ -288,14 +297,15 @@
       "Automatic loop recording prevents storage depletion while preserving lock files",
       "Clear nighttime cabin recording with automated infrared illumination"
     ],
-    "image": "/assets/products/mb-car-black-box-smart-thumb.png",
+    "image": "/assets/products/mb-car-black-box-smart-3d.png",
     "gallery": [
+      "/assets/products/mb-car-black-box-smart-3d.png",
       "/assets/products/mb-car-black-box-smart-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Car Black Box Smart",
-    "thumbnail": "/assets/products/mb-car-black-box-smart-thumb.png"
+    "thumbnail": "/assets/products/mb-car-black-box-smart-3d.png"
   },
   {
     "id": 2579,
@@ -315,14 +325,15 @@
       "G-Sensor triggers immediate emergency read-only write protection on collision",
       "Discreet compact body preserves driver field of view"
     ],
-    "image": "/assets/products/mb-car-black-box-c2-thumb.png",
+    "image": "/assets/products/mb-car-black-box-c2-3d.png",
     "gallery": [
+      "/assets/products/mb-car-black-box-c2-3d.png",
       "/assets/products/mb-car-black-box-c2-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Car Black Box C2",
-    "thumbnail": "/assets/products/mb-car-black-box-c2-thumb.png"
+    "thumbnail": "/assets/products/mb-car-black-box-c2-3d.png"
   },
   {
     "id": 2580,
@@ -342,14 +353,15 @@
       "Superb image clarity in bright sunlight and low-light evening driving",
       "Effortless plug-and-play setup with automatic ignition recording"
     ],
-    "image": "/assets/products/mb-car-dash-z1-thumb.png",
+    "image": "/assets/products/mb-car-dash-z1-3d.png",
     "gallery": [
+      "/assets/products/mb-car-dash-z1-3d.png",
       "/assets/products/mb-car-dash-z1-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Car Dash Z1",
-    "thumbnail": "/assets/products/mb-car-dash-z1-thumb.png"
+    "thumbnail": "/assets/products/mb-car-dash-z1-3d.png"
   },
   {
     "id": 2583,
@@ -369,14 +381,15 @@
       "Rugged sensor housing impervious to gravel, water, and engine grease",
       "Rapid response time warns drivers of pedestrian or barrier proximity"
     ],
-    "image": "/assets/products/mb-bike-black-box-b1-thumb.jpg",
+    "image": "/assets/products/mb-parking-sensor-3d.png",
     "gallery": [
+      "/assets/products/mb-parking-sensor-3d.png",
       "/assets/products/mb-bike-black-box-b1-thumb.jpg"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Parking Rador",
-    "thumbnail": "/assets/products/mb-bike-black-box-b1-thumb.jpg"
+    "thumbnail": "/assets/products/mb-parking-sensor-3d.png"
   },
   {
     "id": 2728,
@@ -399,15 +412,16 @@
       "Infrared optical sensor operates flawlessly in pitch-black nighttime cabins",
       "Significantly reduces long-haul freight and highway passenger fleet accidents"
     ],
-    "image": "/assets/products/mb-black-box-dms-thumb.png",
+    "image": "/assets/products/mb-dms-driver-monitoring-system-3d.png",
     "gallery": [
+      "/assets/products/mb-dms-driver-monitoring-system-3d.png",
       "/assets/products/mb-black-box-dms-thumb.png",
       "/assets/products/mb-black-box-dms-gallery-1.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Black Box DMS",
-    "thumbnail": "/assets/products/mb-black-box-dms-thumb.png"
+    "thumbnail": "/assets/products/mb-dms-driver-monitoring-system-3d.png"
   },
   {
     "id": 2730,
@@ -426,14 +440,15 @@
       "Optimized for heavy 24/7 multi-channel continuous loop write cycles",
       "Automotive temperature endurance prevents failure in hot parked vehicles"
     ],
-    "image": "/assets/products/high-speed-memory-card-64gb-thumb.png",
+    "image": "/assets/products/memory-storage-devices-3d.png",
     "gallery": [
+      "/assets/products/memory-storage-devices-3d.png",
       "/assets/products/high-speed-memory-card-64gb-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "High Speed Memory Card 64GB",
-    "thumbnail": "/assets/products/high-speed-memory-card-64gb-thumb.png"
+    "thumbnail": "/assets/products/memory-storage-devices-3d.png"
   },
   {
     "id": 2731,
@@ -451,14 +466,15 @@
       "Extended recording retention for multi-camera commercial transit systems",
       "Guaranteed high-speed write performance prevents frame drops during emergency incidents"
     ],
-    "image": "/assets/products/high-speed-memory-card-128gb-thumb.png",
+    "image": "/assets/products/memory-storage-devices-3d.png",
     "gallery": [
+      "/assets/products/memory-storage-devices-3d.png",
       "/assets/products/high-speed-memory-card-128gb-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "High Speed Memory Card 128GB",
-    "thumbnail": "/assets/products/high-speed-memory-card-128gb-thumb.png"
+    "thumbnail": "/assets/products/memory-storage-devices-3d.png"
   },
   {
     "id": 2733,
@@ -478,14 +494,15 @@
       "Vibration-dampened mounts prevent jitter on uneven asphalt surfaces",
       "Intelligent low-voltage battery cutoff protects motorcycle battery life"
     ],
-    "image": "/assets/products/bike-black-box-b1-thumb.png",
+    "image": "/assets/products/bike-black-box-b1-3d.png",
     "gallery": [
+      "/assets/products/bike-black-box-b1-3d.png",
       "/assets/products/bike-black-box-b1-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "MB Bike Black Box B1",
-    "thumbnail": "/assets/products/bike-black-box-b1-thumb.png"
+    "thumbnail": "/assets/products/bike-black-box-b1-3d.png"
   },
   {
     "id": 2737,
@@ -502,14 +519,15 @@
       "High-speed optical processing identifies lane lines and vehicle profiles",
       "Compact windshield mounting with heat-resistant adhesive bracket"
     ],
-    "image": "/assets/products/adas-cameras-thumb.png",
+    "image": "/assets/products/adas-cameras-3d.png",
     "gallery": [
+      "/assets/products/adas-cameras-3d.png",
       "/assets/products/adas-cameras-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "Adas Cameras Module",
-    "thumbnail": "/assets/products/adas-cameras-thumb.png"
+    "thumbnail": "/assets/products/adas-cameras-3d.png"
   },
   {
     "id": 2738,
@@ -529,14 +547,15 @@
       "Screw-threaded aviation couplings will not loosen under intense chassis vibration",
       "Heavy shielding eliminates electrical noise from vehicle alternators and engines"
     ],
-    "image": "/assets/products/aviation-cable-15m-thumb.png",
+    "image": "/assets/products/aviation-cable-3d.png",
     "gallery": [
+      "/assets/products/aviation-cable-3d.png",
       "/assets/products/aviation-cable-15m-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "Aviation cable 15m",
-    "thumbnail": "/assets/products/aviation-cable-15m-thumb.png"
+    "thumbnail": "/assets/products/aviation-cable-3d.png"
   },
   {
     "id": 2742,
@@ -553,14 +572,15 @@
       "Compact run eliminates excess cable clutter inside vehicle dashboards",
       "Secure locking connector ensures zero video flickering over rough terrain"
     ],
-    "image": "/assets/products/aviation-cable-5m-thumb.jpg",
+    "image": "/assets/products/aviation-cable-3d.png",
     "gallery": [
+      "/assets/products/aviation-cable-3d.png",
       "/assets/products/aviation-cable-5m-thumb.jpg"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "Aviation cable 5m",
-    "thumbnail": "/assets/products/aviation-cable-5m-thumb.jpg"
+    "thumbnail": "/assets/products/aviation-cable-3d.png"
   },
   {
     "id": 2755,
@@ -581,14 +601,15 @@
       "Powerful infrared night illumination illuminates pitch-black loading bays",
       "Anti-vibration die-cast metal housing endures harsh road operating environments"
     ],
-    "image": "/assets/products/ahd-1080p-vehicle-cameras-thumb.jpg",
+    "image": "/assets/products/ahd-1080p-vehicle-cameras-3d.png",
     "gallery": [
+      "/assets/products/ahd-1080p-vehicle-cameras-3d.png",
       "/assets/products/ahd-1080p-vehicle-cameras-thumb.jpg"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "AHD 1080p Vehicle Cameras",
-    "thumbnail": "/assets/products/ahd-1080p-vehicle-cameras-thumb.jpg"
+    "thumbnail": "/assets/products/ahd-1080p-vehicle-cameras-3d.png"
   },
   {
     "id": 2756,
@@ -606,14 +627,15 @@
       "Vibration-resistant locking mechanism prevents monitor droop during transit",
       "Multi-axis angle adjustment gives drivers optimal sightlines without blind spots"
     ],
-    "image": "/assets/products/7-display-stand-thumb.jpg",
+    "image": "/assets/products/7-display-stand-3d.png",
     "gallery": [
+      "/assets/products/7-display-stand-3d.png",
       "/assets/products/7-display-stand-thumb.jpg"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "7\" Display Stand",
-    "thumbnail": "/assets/products/7-display-stand-thumb.jpg"
+    "thumbnail": "/assets/products/7-display-stand-3d.png"
   },
   {
     "id": 2757,
@@ -631,14 +653,15 @@
       "Ideal length for commercial minibuses, ambulances, and delivery box trucks",
       "Threaded collar prevents moisture ingress and accidental cable disconnects"
     ],
-    "image": "/assets/products/aviation-cable-10m-thumb.jpg",
+    "image": "/assets/products/aviation-cable-3d.png",
     "gallery": [
+      "/assets/products/aviation-cable-3d.png",
       "/assets/products/aviation-cable-10m-thumb.jpg"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "Aviation Cable 10m",
-    "thumbnail": "/assets/products/aviation-cable-10m-thumb.jpg"
+    "thumbnail": "/assets/products/aviation-cable-3d.png"
   },
   {
     "id": 2759,
@@ -655,14 +678,15 @@
       "Clear acoustic voice/buzzer alerts for immediate driver hazard reaction",
       "Integrated heavy-duty cabling for seamless vehicle harness integration"
     ],
-    "image": "/assets/products/aviation-cable-sensor-with-speaker-thumb.png",
+    "image": "/assets/products/dms-and-adas-speaker-with-aviation-cable-3d.png",
     "gallery": [
+      "/assets/products/dms-and-adas-speaker-with-aviation-cable-3d.png",
       "/assets/products/aviation-cable-sensor-with-speaker-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "Aviation Cable Sensor with Speaker",
-    "thumbnail": "/assets/products/aviation-cable-sensor-with-speaker-thumb.png"
+    "thumbnail": "/assets/products/dms-and-adas-speaker-with-aviation-cable-3d.png"
   },
   {
     "id": 2760,
@@ -682,14 +706,15 @@
       "Zone-specific left/center/right obstacle identification for precise maneuvering",
       "Waterproof sensor casing withstands daily high-pressure commercial fleet washdowns"
     ],
-    "image": "/assets/products/bus-and-truck-parking-sensors-thumb.jpg",
+    "image": "/assets/products/mb-parking-sensor-3d.png",
     "gallery": [
+      "/assets/products/mb-parking-sensor-3d.png",
       "/assets/products/bus-and-truck-parking-sensors-thumb.jpg"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "Bus and Truck Parking sensors",
-    "thumbnail": "/assets/products/bus-and-truck-parking-sensors-thumb.jpg"
+    "thumbnail": "/assets/products/mb-parking-sensor-3d.png"
   },
   {
     "id": 2761,
@@ -706,13 +731,14 @@
       "Cuts through diesel engine roar to deliver critical fatigue warning prompts",
       "Heavy-duty dashboard mount with secure lock-in wiring harness"
     ],
-    "image": "/assets/products/dms-and-adas-speaker-with-aviation-cable-thumb.png",
+    "image": "/assets/products/dms-and-adas-speaker-with-aviation-cable-3d.png",
     "gallery": [
+      "/assets/products/dms-and-adas-speaker-with-aviation-cable-3d.png",
       "/assets/products/dms-and-adas-speaker-with-aviation-cable-thumb.png"
     ],
     "pricingType": "Place an Order / Dealer Pricing",
     "inStock": true,
     "title": "DMS and ADAS Speaker with Aviation Cable",
-    "thumbnail": "/assets/products/dms-and-adas-speaker-with-aviation-cable-thumb.png"
+    "thumbnail": "/assets/products/dms-and-adas-speaker-with-aviation-cable-3d.png"
   }
 ]

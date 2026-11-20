@@ -189,9 +189,9 @@ export default function Header({ onOpenOrder }) {
   ];
 
   const galleryLinks = [
-    { label: 'Video Showcase & Field Vault', path: '/gallery/videos', icon: Video, desc: 'Real highway night footage and field demonstrations' },
-    { label: 'Image & Installation Gallery', path: '/gallery/photos', icon: Image, desc: 'Factory fittings and bus chassis installations' },
-    { label: 'Exhibitions & Industry Events', path: '/gallery/events', icon: Calendar, desc: 'Auto Expo and fleet safety conferences' }
+    { label: 'Video Gallery', path: '/video-gallery', icon: Video, desc: 'Self-hosted unboxings, AI fatigue prompts & highway night footage' },
+    { label: 'Events Gallery', path: '/event-gallery', icon: Calendar, desc: 'Corporate archive photos, Auto Expos, and SRTC depot workshops' },
+    { label: 'Photo Gallery', path: '/photo-gallery', icon: Image, desc: 'Coach fitments, chassis installations & hardware anatomy' }
   ];
 
   const resourceLinks = [
@@ -400,7 +400,15 @@ export default function Header({ onOpenOrder }) {
             {activeDropdown === 'gallery' && (
               <div className="mega-dropdown-menu mega-dropdown-gallery" role="menu">
                 <div className="mega-dropdown-header">
-                  <span className="mega-dropdown-eyebrow">MEDIA & FIELD VAULT</span>
+                  <span className="mega-dropdown-eyebrow">MEDIA & FIELD GALLERIES</span>
+                  <Link
+                    to="/gallery"
+                    className="mega-dropdown-all-link"
+                    onClick={() => setActiveDropdown(null)}
+                  >
+                    <span>View All Galleries</span>
+                    <ArrowRight size={13} />
+                  </Link>
                 </div>
                 <div className="mega-dropdown-grid" style={{ gridTemplateColumns: '1fr' }}>
                   {galleryLinks.map((item, idx) => {

@@ -17,7 +17,7 @@ export default function HeroSlider({ onOpenOrder }) {
   const [progress, setProgress] = useState(0);
   const touchStartXRef = useRef(null);
 
-  // 4 Flagship Slides with approved corporate Dark Cyan theme and high-res imagery
+  // 4 Flagship Slides strictly adhering to the approved mockups and wording
   const slides = [
     {
       id: 1,
@@ -26,31 +26,31 @@ export default function HeroSlider({ onOpenOrder }) {
       headlineWhite: 'Every drive,',
       headlineHighlight: 'on record.',
       subheadline:
-        'Dash cams, AI driver-monitoring and fleet black boxes for cars, buses, bikes and trucks. Designed for complete visibility across every journey.',
+        'Dash cams, AI driver-monitoring and fleet recorders for cars, bikes, buses and trucks. Designed for visibility across every journey.',
       primaryBtn: { text: 'Explore Products', link: '/products' },
       secondaryBtn: { text: 'Get a Quote', action: 'quote' },
       trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/branding/hero-windshield-cockpit.jpg',
-      badge: 'ADAS & FLEET RECORDING'
+      image: '/assets/hero/hero-adas-night-road.jpg',
+      badge: 'ADAS & FLEET SAFETY'
     },
     {
       id: 2,
       counter: '02 / 04',
-      eyebrow: 'COMMERCIAL BUS SURVEILLANCE',
+      eyebrow: 'INNOVATION ON THE ROAD',
       headlineWhite: 'Safer journeys',
       headlineHighlight: 'for every fleet.',
       subheadline:
-        'High-durability bus and coach surveillance with synchronized road and cabin Full HD recording, DC 9V–36V surge clamping, and 75°C supercapacitors.',
-      primaryBtn: { text: 'Explore Bus Systems', link: '/products/bus' },
+        'High-tech vehicle solutions for bus and fleet monitoring, with road and cabin visibility on compatible systems.',
+      primaryBtn: { text: 'Explore Products', link: '/products' },
       secondaryBtn: { text: 'Get a Quote', action: 'quote' },
       trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/products/mb-bus-black-box-smart-gallery-1.jpg',
-      badge: 'BUS & TRANSIT BLACK BOX'
+      image: '/assets/hero/hero-bus-surveillance-highway.jpg',
+      badge: 'BUS SURVEILLANCE'
     },
     {
       id: 3,
       counter: '03 / 04',
-      eyebrow: '360° MULTI-CHANNEL TELEMATICS',
+      eyebrow: '360° VEHICLE TELEMATICS',
       headlineWhite: 'Complete 360°',
       headlineHighlight: 'vehicle vision.',
       subheadline:
@@ -58,22 +58,22 @@ export default function HeroSlider({ onOpenOrder }) {
       primaryBtn: { text: 'Explore 360° Systems', link: '/products' },
       secondaryBtn: { text: 'Get a Quote', action: 'quote' },
       trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/branding/about-hero-image.png',
+      image: '/assets/hero/hero-360-multichannel-cockpit.jpg',
       badge: '360° MULTI-CHANNEL MDVR'
     },
     {
       id: 4,
       counter: '04 / 04',
-      eyebrow: 'AI DRIVER MONITORING & SAFETY',
-      headlineWhite: 'Support the person',
-      headlineHighlight: 'at the wheel.',
+      eyebrow: 'DRIVER MONITORING',
+      headlineWhite: 'Support the',
+      headlineHighlight: 'person at the wheel.',
       subheadline:
-        'Edge neural computer vision tracking driver micro-sleep, eye fatigue, and distractions with real-time in-cabin spoken warnings.',
-      primaryBtn: { text: 'Explore DMS Solutions', link: '/products/dms-adas' },
+        'Driver-monitoring and forward-road awareness solutions for supported vehicle platforms.',
+      primaryBtn: { text: 'Explore solutions', link: '/products' },
       secondaryBtn: { text: 'Get a Quote', action: 'quote' },
       trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/products/mb-dms-driver-monitoring-system-gallery-1.jpg',
-      badge: 'AI DRIVER MONITORING (DMS)'
+      image: '/assets/hero/hero-driver-monitoring-cabin.jpg',
+      badge: 'DRIVER MONITORING'
     }
   ];
 
@@ -151,25 +151,25 @@ export default function HeroSlider({ onOpenOrder }) {
           <div className="hero-grid-modern">
             {/* Left Content Column */}
             <div className="hero-content-col">
-              {/* Eyebrow with Cyan Dash Line */}
+              {/* Eyebrow with Amber Dash Line */}
               <div className="hero-eyebrow-container">
                 <span className="hero-eyebrow-line" />
                 <span className="hero-eyebrow-text">{activeSlide.eyebrow}</span>
               </div>
 
-              {/* Two-Tone Headline with Cyan Highlight */}
+              {/* Two-Tone Headline with Amber Highlight */}
               <h1 className="hero-headline-modern">
                 <span className="hero-text-white">{activeSlide.headlineWhite}</span>
                 <br />
-                <span className="hero-text-cyan">{activeSlide.headlineHighlight}</span>
+                <span className="hero-text-amber">{activeSlide.headlineHighlight}</span>
               </h1>
 
               {/* Supporting Subheadline */}
               <p className="hero-supporting-text">{activeSlide.subheadline}</p>
 
-              {/* Pill Action Buttons (Electric Blue + Dark Glass) */}
+              {/* Pill Action Buttons (Amber Fill + Dark Glass) */}
               <div className="hero-buttons-row">
-                <Link to={activeSlide.primaryBtn.link} className="hero-btn-primary-cyan">
+                <Link to={activeSlide.primaryBtn.link} className="hero-btn-primary-amber">
                   <span>{activeSlide.primaryBtn.text}</span>
                   <ArrowRight size={16} />
                 </Link>
@@ -197,36 +197,41 @@ export default function HeroSlider({ onOpenOrder }) {
                 )}
               </div>
 
-              {/* Trust Badge with Cyan Shield Icon */}
+              {/* Trust Badge with Amber Shield Icon */}
               <div className="hero-trust-badge">
                 <div className="hero-trust-icon">
-                  <ShieldCheck size={13} color="#38bdf8" />
+                  <ShieldCheck size={13} color="#f59e0b" />
                 </div>
                 <span>{activeSlide.trustBadge}</span>
               </div>
             </div>
 
-            {/* Right Media Column: Kinda Square with Small Borders */}
+            {/* Right Media Column: Square Box with Amber Offset Border */}
             <div className="hero-media-wrapper-modern">
-              <div className="hero-media-square-box">
-                <img
-                  key={activeSlide.id}
-                  src={activeSlide.image}
-                  alt={activeSlide.badge}
-                  className="hero-media-square-img"
-                  loading="eager"
-                />
+              <div className="hero-media-card-container">
+                {/* Decorative Offset Accent Border Behind the Card */}
+                <div className="hero-media-offset-border" />
 
-                {/* Subtle Vignette Overlay */}
-                <div className="hero-media-square-vignette" />
+                <div className="hero-media-square-box">
+                  <img
+                    key={activeSlide.id}
+                    src={activeSlide.image}
+                    alt={activeSlide.badge}
+                    className="hero-media-square-img"
+                    loading="eager"
+                  />
 
-                {/* Top-Right Counter Pill */}
-                <div className="hero-media-counter-pill">{activeSlide.counter}</div>
+                  {/* Subtle Vignette Overlay */}
+                  <div className="hero-media-square-vignette" />
 
-                {/* Bottom-Left Glass Status Pill */}
-                <div className="hero-media-badge-pill">
-                  <span className="hero-badge-dot" />
-                  <span>{activeSlide.badge}</span>
+                  {/* Top-Right Counter Pill */}
+                  <div className="hero-media-counter-pill">{activeSlide.counter}</div>
+
+                  {/* Bottom-Left Glass Status Pill */}
+                  <div className="hero-media-badge-pill">
+                    <span className="hero-badge-dot" />
+                    <span>{activeSlide.badge}</span>
+                  </div>
                 </div>
               </div>
 
@@ -246,7 +251,7 @@ export default function HeroSlider({ onOpenOrder }) {
                     <ChevronLeft size={18} />
                   </button>
 
-                  {/* Dots / Active Pill with Cyan Progress Fill */}
+                  {/* Dots / Active Pill with Amber Progress Fill */}
                   <div className="hero-dots-track">
                     {slides.map((s, idx) => {
                       const isActive = currentSlide === idx;
@@ -285,7 +290,7 @@ export default function HeroSlider({ onOpenOrder }) {
                     )}
                   </button>
 
-                  {/* Next Button with Circular Cyan Border */}
+                  {/* Next Button with Circular Amber Border */}
                   <button
                     type="button"
                     onClick={handleNext}

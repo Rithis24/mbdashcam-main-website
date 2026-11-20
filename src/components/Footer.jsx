@@ -109,8 +109,18 @@ export default function Footer({ onOpenOrder }) {
                 </Link>
               </li>
               <li>
-                <Link to="/gallery" style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <ChevronRight size={13} color="#0284c7" /> Video & Field Vault
+                <Link to="/video-gallery" style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <ChevronRight size={13} color="#0284c7" /> Product Video Gallery
+                </Link>
+              </li>
+              <li>
+                <Link to="/event-gallery" style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <ChevronRight size={13} color="#0284c7" /> Corporate Event Gallery
+                </Link>
+              </li>
+              <li>
+                <Link to="/photo-gallery" style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <ChevronRight size={13} color="#0284c7" /> Photo & Installation Gallery
                 </Link>
               </li>
               <li>

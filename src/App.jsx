@@ -15,6 +15,9 @@ import ApplicationsPage from './pages/ApplicationsPage';
 import WarrantyPage from './pages/WarrantyPage';
 import ResourcesPage from './pages/ResourcesPage';
 import GalleryPage from './pages/GalleryPage';
+import VideoGalleryPage from './pages/VideoGalleryPage';
+import EventGalleryPage from './pages/EventGalleryPage';
+import PhotoGalleryPage from './pages/PhotoGalleryPage';
 import DownloadsPage from './pages/DownloadsPage';
 import CertificatesPage from './pages/CertificatesPage';
 import PartnersPage from './pages/PartnersPage';
@@ -71,13 +74,16 @@ export default function App() {
           <Route path="/faq" element={<Navigate to="/resources" replace />} />
           <Route path="/reviews" element={<Navigate to="/about" replace />} />
 
-          {/* Gallery & Subcategories */}
+          {/* Gallery & Dedicated Media Pages */}
           <Route path="/gallery" element={<GalleryPage onOpenOrder={handleOpenOrder} />} />
+          <Route path="/video-gallery" element={<VideoGalleryPage onOpenOrder={handleOpenOrder} />} />
+          <Route path="/gallery/videos" element={<VideoGalleryPage onOpenOrder={handleOpenOrder} />} />
+          <Route path="/event-gallery" element={<EventGalleryPage onOpenOrder={handleOpenOrder} />} />
+          <Route path="/events" element={<EventGalleryPage onOpenOrder={handleOpenOrder} />} />
+          <Route path="/gallery/events" element={<EventGalleryPage onOpenOrder={handleOpenOrder} />} />
+          <Route path="/photo-gallery" element={<PhotoGalleryPage onOpenOrder={handleOpenOrder} />} />
+          <Route path="/gallery/photos" element={<PhotoGalleryPage onOpenOrder={handleOpenOrder} />} />
           <Route path="/gallery/:galleryType" element={<GalleryPage onOpenOrder={handleOpenOrder} />} />
-          <Route path="/video-gallery" element={<Navigate to="/gallery/videos" replace />} />
-          <Route path="/event-gallery" element={<Navigate to="/gallery/events" replace />} />
-          <Route path="/events" element={<Navigate to="/gallery/events" replace />} />
-          <Route path="/photo-gallery" element={<Navigate to="/gallery/photos" replace />} />
 
           {/* Downloads & Subcategories */}
           <Route path="/downloads" element={<DownloadsPage onOpenOrder={handleOpenOrder} />} />
