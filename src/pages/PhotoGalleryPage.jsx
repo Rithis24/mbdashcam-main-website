@@ -22,7 +22,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Intercity Luxury Coach Windshield Dual-Lens Mount',
       category: 'bus',
       categoryLabel: 'Bus & Coach Installation',
-      src: '/assets/branding/about-hero-image.png',
+      src: '/assets/products/mb-bus-black-box-smart-3d.png',
       desc: 'Concealed aviation cabling and lockable anti-tamper bracket installed cleanly behind central rear-view mirror on Volvo B11R chassis.',
       specs: ['Concealed roofline wire routing', 'Anti-tamper Allen screw locking bracket', 'Zero driver vision obstruction']
     },
@@ -31,7 +31,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Driver Fatigue DMS Optical Sensor A-Pillar Alignment',
       category: 'dms',
       categoryLabel: 'AI Safety & DMS Fitment',
-      src: '/assets/products/mb-dms-driver-monitoring-system-gallery-1.jpg',
+      src: '/assets/products/mb-dms-driver-monitoring-system-3d.png',
       desc: 'A-pillar mounting angle calibrated for unobstructed eye blink and micro-sleep tracking even with reflective eyeglasses or sunglasses.',
       specs: ['Direct driver eye-level optical axis', 'Infrared illumination unaffected by darkness', 'Vibration-damped swivel mount']
     },
@@ -40,7 +40,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Commercial Heavy-Duty Reverse Radar IP68 Weather-Sealed Sensor',
       category: 'sensors',
       categoryLabel: 'Sensors & Chassis Fitment',
-      src: '/assets/products/mb-parking-sensor-gallery-1.png',
+      src: '/assets/products/mb-parking-sensor-3d.png',
       desc: 'Chassis rear bumper placement with threaded locking metal couplings enduring road grit, mud, and continuous high-pressure water washes.',
       specs: ['IP68 water immersion seal', 'Threaded metal aviation couplings', 'Dynamic 0.3m–2.5m obstacle detection']
     },
@@ -49,7 +49,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Forward-Facing ADAS High-Definition Optics Module',
       category: 'dms',
       categoryLabel: 'AI Safety & ADAS Fitment',
-      src: '/assets/products/mb-dms-driver-monitoring-system-gallery-2.jpg',
+      src: '/assets/products/adas-cameras-3d.png',
       desc: 'High-mount optical module tracking highway headway distance and unintentional lane departure drift on heavy commercial tractors.',
       specs: ['Optical headway calibration', 'Multi-lane trajectory tracking', 'Direct aviation coupling to MDVR']
     },
@@ -58,7 +58,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Bus Black Box Smart Dual 1080P Core Architecture Anatomy',
       category: 'hardware',
       categoryLabel: 'Hardware Rig Anatomy',
-      src: '/assets/products/mb-bus-black-box-smart-gallery-2.png',
+      src: '/assets/products/mb-bus-black-box-1-3d.png',
       desc: 'Internal supercapacitor layout and DC 9V–36V surge suppression circuits housed inside rugged heat-dissipating metal casing.',
       specs: ['Dual 75°C rated supercapacitors', 'Transient voltage clamping diodes', 'Heavy gauge automotive motherboard']
     },
@@ -67,7 +67,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Multi-Angle Passenger Cabin Safety & Gangway Oversight',
       category: 'bus',
       categoryLabel: 'Bus & Coach Installation',
-      src: '/assets/products/mb-bus-black-box-smart-gallery-3.png',
+      src: '/assets/products/ahd-1080p-vehicle-cameras-3d.png',
       desc: 'Interior wide-angle panoramic view covering student seating, gangway aisles, and front passenger boarding doors on school bus fleet.',
       specs: ['140° wide field of view', 'Infrared night passenger coverage', 'Microphone audio synchronization']
     },
@@ -76,7 +76,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Two-Wheeler Delivery Fleet Dual Camera Motorcycle Mounting',
       category: 'bike',
       categoryLabel: 'Motorcycle Fleet Fitment',
-      src: '/assets/products/mb-bike-black-box-smart-gallery-1.jpg',
+      src: '/assets/products/mb-bike-black-box-smart-3d.png',
       desc: 'IP67 submersible front and rear camera brackets fitted to delivery motorbike handlebars and rear license tail cowl.',
       specs: ['IP67 fully waterproof optics', 'Hardwired ignition auto start-stop', 'Vibration-isolated clamp fixtures']
     },
@@ -85,7 +85,7 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
       title: 'Heavy Freight Trailer 4-Channel Synchronized Hub',
       category: 'hardware',
       categoryLabel: 'Hardware Rig Anatomy',
-      src: '/assets/products/mb-bus-black-box-t4-gallery-1.png',
+      src: '/assets/products/mb-bus-black-box-t4-3d.png',
       desc: '4-channel MDVR synchronizing front roadway, driver cabin, left blind spot, and rear trailer reversing camera feeds.',
       specs: ['4-channel GX12 aviation inputs', 'Key-locked SD memory card door', 'GPS NavIC telematics module']
     }

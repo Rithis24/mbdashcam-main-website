@@ -84,56 +84,56 @@ export default function GalleryPage({ onOpenOrder }) {
       id: 'dep-1',
       title: 'Windshield Dual-Lens Mount in Luxury Intercity Coach',
       category: 'Coach Assembly',
-      image: '/assets/branding/about-hero-image.png',
+      image: '/assets/products/mb-bus-black-box-smart-3d.png',
       desc: 'Concealed aviation cabling and lockable anti-tamper bracket installed cleanly behind central rear-view mirror.'
     },
     {
       id: 'dep-2',
       title: 'Driver Fatigue DMS Optical Sensor Pillar Alignment',
       category: 'AI Safety Fitment',
-      image: '/assets/products/mb-dms-driver-monitoring-system-gallery-1.jpg',
+      image: '/assets/products/mb-dms-driver-monitoring-system-3d.png',
       desc: 'A-pillar mounting angle calibrated for unobstructed eye blink and micro-sleep tracking even with eyeglasses.'
     },
     {
       id: 'dep-3',
       title: 'Heavy-Duty Reverse Radar IP68 Weather-Sealed Sensor',
       category: 'Chassis Integration',
-      image: '/assets/products/mb-parking-sensor-gallery-1.png',
+      image: '/assets/products/mb-parking-sensor-3d.png',
       desc: 'Chassis rear bumper placement with threaded locking metal couplings enduring road grit, mud, and water wash.'
     },
     {
       id: 'dep-4',
       title: 'Forward-Facing ADAS High-Definition Optics Feed',
       category: 'Optical Telematics',
-      image: '/assets/products/mb-dms-driver-monitoring-system-gallery-2.jpg',
+      image: '/assets/products/adas-cameras-3d.png',
       desc: 'High-mount optical module tracking highway headway distance and unintentional lane departure drift.'
     },
     {
       id: 'dep-5',
       title: 'Bus Black Box Smart Dual 1080P Core Architecture',
       category: 'Hardware Rig',
-      image: '/assets/products/mb-bus-black-box-smart-gallery-2.png',
+      image: '/assets/products/mb-bus-black-box-1-3d.png',
       desc: 'Internal supercapacitor layout and DC 9V–36V surge suppression circuits housed inside rugged metal casing.'
     },
     {
       id: 'dep-6',
       title: 'Multi-Angle Passenger Cabin Safety Oversight',
       category: 'Passenger Transit',
-      image: '/assets/products/mb-bus-black-box-smart-gallery-3.png',
+      image: '/assets/products/ahd-1080p-vehicle-cameras-3d.png',
       desc: 'Interior wide-angle panoramic view covering student seating, gangway aisles, and entry/exit doors.'
     },
     {
       id: 'dep-7',
       title: 'Two-Wheeler Delivery Fleet Dual Camera Mounting',
       category: 'Two-Wheeler Logistics',
-      image: '/assets/products/mb-bike-black-box-smart-gallery-1.jpg',
+      image: '/assets/products/mb-bike-black-box-smart-3d.png',
       desc: 'IP67 submersible front and rear camera brackets fitted to delivery motorbike handlebars and tail cowl.'
     },
     {
       id: 'dep-8',
       title: 'Heavy Freight Trailer 4-Channel Synchronized Hub',
       category: 'Logistics Fleet',
-      image: '/assets/products/mb-bus-black-box-t4-gallery-1.png',
+      image: '/assets/products/mb-bus-black-box-t4-3d.png',
       desc: '4-channel MDVR synchronizing front roadway, driver cabin, left blind spot, and rear trailer reversing camera.'
     }
   ];
@@ -145,7 +145,7 @@ export default function GalleryPage({ onOpenOrder }) {
       date: 'Auto Expo India Pavilion',
       category: 'Industry Exhibition',
       badge: 'TECH EXPO',
-      image: '/assets/branding/about-hero-image.png',
+      image: '/assets/events/event-1.webp',
       desc: 'Demonstrating AI driver monitoring systems and supercapacitor bus black boxes to commercial fleet directors and transport federations.'
     },
     {
@@ -154,7 +154,7 @@ export default function GalleryPage({ onOpenOrder }) {
       date: 'Regional Engineering Base',
       category: 'Depot Training',
       badge: 'DEPOT CERTIFICATION',
-      image: '/assets/products/mb-dms-driver-monitoring-system-gallery-3.jpg',
+      image: '/assets/events/event-2.webp',
       desc: 'Hands-on technician training for depot electricians on threaded aviation harness routing and fuse-tap electrical isolation.'
     },
     {
@@ -163,7 +163,7 @@ export default function GalleryPage({ onOpenOrder }) {
       date: 'OEM Assembly Forum',
       category: 'OEM Conference',
       badge: 'OEM ALLIANCE',
-      image: '/assets/products/mb-dms-driver-monitoring-system-gallery-4.jpg',
+      image: '/assets/events/event-3.webp',
       desc: 'Collaborating with intercity bus body builders on standardizing factory-fitted dashcam wiring in new bus chassis.'
     }
   ];

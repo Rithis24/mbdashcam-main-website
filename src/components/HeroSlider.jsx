@@ -17,7 +17,7 @@ export default function HeroSlider({ onOpenOrder }) {
   const [progress, setProgress] = useState(0);
   const touchStartXRef = useRef(null);
 
-  // 4 Flagship Slides strictly adhering to the approved mockups and wording
+  // 4 Flagship Slides with the dark corporate cyan/blue theme and high-res imagery
   const slides = [
     {
       id: 1,
@@ -151,25 +151,25 @@ export default function HeroSlider({ onOpenOrder }) {
           <div className="hero-grid-modern">
             {/* Left Content Column */}
             <div className="hero-content-col">
-              {/* Eyebrow with Amber Dash Line */}
+              {/* Eyebrow with Cyan Dash Line */}
               <div className="hero-eyebrow-container">
                 <span className="hero-eyebrow-line" />
                 <span className="hero-eyebrow-text">{activeSlide.eyebrow}</span>
               </div>
 
-              {/* Two-Tone Headline with Amber Highlight */}
+              {/* Two-Tone Headline with Cyan Highlight */}
               <h1 className="hero-headline-modern">
                 <span className="hero-text-white">{activeSlide.headlineWhite}</span>
                 <br />
-                <span className="hero-text-amber">{activeSlide.headlineHighlight}</span>
+                <span className="hero-text-cyan">{activeSlide.headlineHighlight}</span>
               </h1>
 
               {/* Supporting Subheadline */}
               <p className="hero-supporting-text">{activeSlide.subheadline}</p>
 
-              {/* Pill Action Buttons (Amber Fill + Dark Glass) */}
+              {/* Pill Action Buttons (Electric Blue + Dark Glass) */}
               <div className="hero-buttons-row">
-                <Link to={activeSlide.primaryBtn.link} className="hero-btn-primary-amber">
+                <Link to={activeSlide.primaryBtn.link} className="hero-btn-primary-cyan">
                   <span>{activeSlide.primaryBtn.text}</span>
                   <ArrowRight size={16} />
                 </Link>
@@ -197,45 +197,40 @@ export default function HeroSlider({ onOpenOrder }) {
                 )}
               </div>
 
-              {/* Trust Badge with Amber Shield Icon */}
+              {/* Trust Badge with Cyan Shield Icon */}
               <div className="hero-trust-badge">
                 <div className="hero-trust-icon">
-                  <ShieldCheck size={13} color="#f59e0b" />
+                  <ShieldCheck size={13} color="#38bdf8" />
                 </div>
                 <span>{activeSlide.trustBadge}</span>
               </div>
             </div>
 
-            {/* Right Media Column: Square Box with Amber Offset Border */}
+            {/* Right Media Column: Kinda Square with Small Borders & Pixel-Aligned Controls */}
             <div className="hero-media-wrapper-modern">
-              <div className="hero-media-card-container">
-                {/* Decorative Offset Accent Border Behind the Card */}
-                <div className="hero-media-offset-border" />
+              <div className="hero-media-square-box">
+                <img
+                  key={activeSlide.id}
+                  src={activeSlide.image}
+                  alt={activeSlide.badge}
+                  className="hero-media-square-img"
+                  loading="eager"
+                />
 
-                <div className="hero-media-square-box">
-                  <img
-                    key={activeSlide.id}
-                    src={activeSlide.image}
-                    alt={activeSlide.badge}
-                    className="hero-media-square-img"
-                    loading="eager"
-                  />
+                {/* Subtle Vignette Overlay */}
+                <div className="hero-media-square-vignette" />
 
-                  {/* Subtle Vignette Overlay */}
-                  <div className="hero-media-square-vignette" />
+                {/* Top-Right Counter Pill */}
+                <div className="hero-media-counter-pill">{activeSlide.counter}</div>
 
-                  {/* Top-Right Counter Pill */}
-                  <div className="hero-media-counter-pill">{activeSlide.counter}</div>
-
-                  {/* Bottom-Left Glass Status Pill */}
-                  <div className="hero-media-badge-pill">
-                    <span className="hero-badge-dot" />
-                    <span>{activeSlide.badge}</span>
-                  </div>
+                {/* Bottom-Left Glass Status Pill */}
+                <div className="hero-media-badge-pill">
+                  <span className="hero-badge-dot" />
+                  <span>{activeSlide.badge}</span>
                 </div>
               </div>
 
-              {/* Bottom Control Bar */}
+              {/* Bottom Control Bar aligned exactly to the media box */}
               <div className="hero-bottom-bar">
                 <span className="hero-platform-tag">INTEGRATED VEHICLE TECHNOLOGY</span>
 
@@ -251,7 +246,7 @@ export default function HeroSlider({ onOpenOrder }) {
                     <ChevronLeft size={18} />
                   </button>
 
-                  {/* Dots / Active Pill with Amber Progress Fill */}
+                  {/* Dots / Active Pill with Cyan Progress Fill */}
                   <div className="hero-dots-track">
                     {slides.map((s, idx) => {
                       const isActive = currentSlide === idx;
@@ -290,7 +285,7 @@ export default function HeroSlider({ onOpenOrder }) {
                     )}
                   </button>
 
-                  {/* Next Button with Circular Amber Border */}
+                  {/* Next Button with Circular Cyan Border */}
                   <button
                     type="button"
                     onClick={handleNext}
