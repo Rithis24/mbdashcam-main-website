@@ -15,109 +15,47 @@ import {
   Filter,
   Check
 } from 'lucide-react';
-import productsData from '../data/products.json';
-import siteConfig from '../data/siteConfig';
+import { useCatalogData } from '../cms/catalogService';
+import { useMediaSupportContent } from '../cms/mediaSupportService';
 
 export default function DownloadsPage({ onOpenOrder }) {
+  const { products } = useCatalogData();
+  const { downloads: verifiedDocuments } = useMediaSupportContent();
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Verified documents that actually exist in the public directory
-  const verifiedDocuments = [
-    {
-      id: 'doc-master-catalogue',
-      title: 'MB Automotives Master Product Catalogue',
-      category: 'catalogue',
-      badge: 'OFFICIAL MASTER CATALOGUE • PDF',
-      badgeColor: '#0284c7',
-      format: 'PDF',
-      fileSize: 'High-Resolution',
-      fileUrl: '/assets/docs/MB-Catalogue.pdf',
-      desc: 'Complete commercial hardware guide covering all 26 commercial dashcams, dual-lens bus black boxes, ultrasonic reverse sensors, and aviation cables.',
-      highlights: [
-        'Complete DC 9V–36V electrical wiring diagrams & pinouts',
-        'Camera lens optical FOVs and night vision specs',
-        'Vibration damping specifications and mounting dimensions'
-      ]
-    },
-    {
-      id: 'doc-corporate-booklet',
-      title: 'MB Automotives Corporate Profile & Technical Dossier',
-      category: 'booklet',
-      badge: 'CORPORATE PROFILE • PDF',
-      badgeColor: '#f59e0b',
-      format: 'PDF',
-      fileSize: 'Multi-Page Booklet',
-      fileUrl: '/assets/docs/MB-Automotives-India-Booklet.pdf',
-      desc: 'Official company profile of MB Automotives India (A Unit of MetroBasket). Details our operating history since 2019, Nilgiris & Chennai facilities, and QA methodologies.',
-      highlights: [
-        'Corporate history and domestic manufacturing capabilities',
-        'Summary of ISO 9001:2015 and BIS IS 616 compliance',
-        'Pan-India fleet maintenance and warranty service protocols'
-      ]
-    },
-    {
-      id: 'doc-msme-udyam',
-      title: 'Govt. of India MSME Udyam Statutory Registration',
-      category: 'certificate',
-      badge: 'STATUTORY REGISTRATION • CERTIFIED',
-      badgeColor: '#10b981',
-      format: 'JPG / HD',
-      fileSize: 'Official Record',
-      fileUrl: '/assets/docs/Udyam-MSME-Certificate.jpg',
-      desc: 'Ministry of MSME statutory registration certificate affirming domestic manufacturing under NIC 2651 & 2930 for automotive video recorders and telematics.',
-      highlights: [
-        'Registration Number: UDYAM-TN-22-0008892',
-        'Classified under Micro Enterprise Manufacturing',
-        'Direct GeM public fleet procurement homologation'
-      ]
-    },
-    {
-      id: 'doc-zed-certificate',
-      title: 'MSME Sustainable (ZED) Bronze Quality Certification',
-      category: 'certificate',
-      badge: 'ZED QUALITY ACCREDITATION • CERTIFIED',
-      badgeColor: '#06b6d4',
-      format: 'JPG / HD',
-      fileSize: 'Government Audit',
-      fileUrl: '/assets/certificates/zed-msme-certificate.jpg',
-      desc: 'National ZED accreditation affirming zero manufacturing defects, environmental waste minimization, and verified quality management in telematics hardware.',
-      highlights: [
-        'Certificate: ZED-MSME-BRONZE-84729',
-        'Continuous component-level burn-in screening',
-        'Standardized 24-hour heat and vibration stress audit'
-      ]
-    }
-  ];
 
   // Filtered documents
   const filteredDocs = useMemo(() => {
     return verifiedDocuments.filter((doc) => {
       const matchesTab =
         activeTab === 'all' ||
-        (activeTab === 'catalogues' && (doc.category === 'catalogue' || doc.category === 'booklet')) ||
+        (activeTab === 'catalogues' &&
+          (doc.category === 'catalogue' ||
+            doc.category === 'booklet' ||
+            doc.category === 'manual' ||
+            doc.category === 'spec')) ||
         (activeTab === 'certificates' && doc.category === 'certificate');
 
       const matchesSearch =
         !searchQuery ||
         doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        doc.desc.toLowerCase().includes(searchQuery.toLowerCase());
+        (doc.desc || '').toLowerCase().includes(searchQuery.toLowerCase());
 
       return matchesTab && matchesSearch;
     });
-  }, [activeTab, searchQuery]);
+  }, [verifiedDocuments, activeTab, searchQuery]);
 
-  // Product Datasheets list
+  // Product Datasheets list (powered by Phase 1 useCatalogData)
   const filteredProductSheets = useMemo(() => {
     if (activeTab !== 'all' && activeTab !== 'datasheets') return [];
-    return (productsData || []).filter((prod) => {
+    return (products || []).filter((prod) => {
       if (!searchQuery) return true;
       const title = (prod.title || prod.name || '').toLowerCase();
       const cat = (prod.category || '').toLowerCase();
       const q = searchQuery.toLowerCase();
       return title.includes(q) || cat.includes(q);
     });
-  }, [activeTab, searchQuery]);
+  }, [products, activeTab, searchQuery]);
 
   return (
     <div className="downloads-page">
@@ -148,6 +86,7 @@ export default function DownloadsPage({ onOpenOrder }) {
             />
             <input
               type="text"
+              aria-label="Search brochures, datasheets, or certificates"
               placeholder="Search brochures, datasheets, or certificates..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -239,7 +178,7 @@ export default function DownloadsPage({ onOpenOrder }) {
                 transition: 'all 0.18s ease'
               }}
             >
-              Product Datasheets (26 Models)
+              Product Datasheets ({products.length} Models)
             </button>
 
             <button
@@ -327,25 +266,27 @@ export default function DownloadsPage({ onOpenOrder }) {
                       </p>
 
                       {/* Highlights */}
-                      <div
-                        style={{
-                          backgroundColor: '#f8fafc',
-                          border: '1px solid #e2e8f0',
-                          borderRadius: '8px',
-                          padding: '12px 14px',
-                          marginBottom: '20px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '6px'
-                        }}
-                      >
-                        {doc.highlights.map((h, i) => (
-                          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#334155' }}>
-                            <Check size={13} color="#0284c7" style={{ flexShrink: 0 }} />
-                            <span>{h}</span>
-                          </div>
-                        ))}
-                      </div>
+                      {doc.highlights && doc.highlights.length > 0 && (
+                        <div
+                          style={{
+                            backgroundColor: '#f8fafc',
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            padding: '12px 14px',
+                            marginBottom: '20px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '6px'
+                          }}
+                        >
+                          {doc.highlights.map((h, i) => (
+                            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#334155' }}>
+                              <Check size={13} color="#0284c7" style={{ flexShrink: 0 }} />
+                              <span>{h}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
                       <div style={{ marginTop: 'auto', display: 'flex', gap: '10px' }}>
                         <a
@@ -377,7 +318,7 @@ export default function DownloadsPage({ onOpenOrder }) {
                 <span className="section-eyebrow">COMMERCIAL HARDWARE SPECIFICATIONS</span>
                 <h2 className="section-title">Product Datasheets & Engineering Specifications</h2>
                 <p className="section-subtitle">
-                  Detailed technical parameters for all 26 commercial dashcams, black boxes, ADAS/DMS cameras, and sensors.
+                  Detailed technical parameters for all {products.length} commercial dashcams, black boxes, ADAS/DMS cameras, and sensors.
                 </p>
               </div>
 
@@ -389,7 +330,7 @@ export default function DownloadsPage({ onOpenOrder }) {
                     gap: '20px'
                   }}
                 >
-                  {filteredProductSheets.slice(0, activeTab === 'datasheets' ? 26 : 8).map((product) => {
+                  {filteredProductSheets.slice(0, activeTab === 'datasheets' ? filteredProductSheets.length : 8).map((product) => {
                     const title = product.title || product.name;
                     const img = product.thumbnail || product.image || '/assets/products/mb-bus-black-box-smart-thumb.png';
 
@@ -473,7 +414,7 @@ export default function DownloadsPage({ onOpenOrder }) {
                     onClick={() => setActiveTab('datasheets')}
                     className="btn btn-secondary"
                   >
-                    <span>Browse All 26 Product Datasheets</span>
+                    <span>Browse All {products.length} Product Datasheets</span>
                     <ArrowRight size={15} />
                   </button>
                 </div>

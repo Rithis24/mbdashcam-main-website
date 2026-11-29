@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle, Building } from 'lucide-react';
-import siteConfig from '../data/siteConfig';
+import { useSiteContent, formatTelHref, formatLocationAddress } from '../cms/siteContentService';
 
 export default function ContactPage() {
+  const { siteSettings } = useSiteContent();
+  const hqLocation = siteSettings.locations?.[0] || {};
+  const regionalLocation = siteSettings.locations?.[1] || {};
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -214,25 +217,27 @@ export default function ContactPage() {
                     <MapPin size={20} color="#0284c7" style={{ marginTop: '2px', flexShrink: 0 }} />
                     <div>
                       <strong style={{ fontSize: '0.9375rem', color: '#0f172a', display: 'block', marginBottom: '2px' }}>
-                        Headquarters & Registered Facility:
+                        {hqLocation.title ? `${hqLocation.title}:` : 'Headquarters & Registered Facility:'}
                       </strong>
                       <span style={{ fontSize: '0.875rem', color: '#64748b' }}>
-                        14/145, Niton Estate, Club Road, Kotagiri, Tamil Nadu - 643217, India
+                        {formatLocationAddress(hqLocation, { includeCountry: true })}
                       </span>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                    <MapPin size={20} color="#0284c7" style={{ marginTop: '2px', flexShrink: 0 }} />
-                    <div>
-                      <strong style={{ fontSize: '0.9375rem', color: '#0f172a', display: 'block', marginBottom: '2px' }}>
-                        Regional Operations Base:
-                      </strong>
-                      <span style={{ fontSize: '0.875rem', color: '#64748b' }}>
-                        Industrial Corridor, Guindy, Chennai, Tamil Nadu - 600032, India
-                      </span>
+                  {regionalLocation.address && (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                      <MapPin size={20} color="#0284c7" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <div>
+                        <strong style={{ fontSize: '0.9375rem', color: '#0f172a', display: 'block', marginBottom: '2px' }}>
+                          {regionalLocation.title ? `${regionalLocation.title}:` : 'Regional Operations Base:'}
+                        </strong>
+                        <span style={{ fontSize: '0.875rem', color: '#64748b' }}>
+                          {formatLocationAddress(regionalLocation, { includeCountry: true })}
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                     <Phone size={20} color="#0284c7" style={{ marginTop: '2px', flexShrink: 0 }} />
@@ -241,8 +246,8 @@ export default function ContactPage() {
                         Direct Telephones:
                       </strong>
                       <div style={{ fontSize: '0.875rem', color: '#64748b', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                        <div><strong style={{ color: '#0f172a' }}>Sales & Institutional:</strong> <a href="tel:+919360101871" style={{ color: '#0284c7' }}>+91 93601 01871</a></div>
-                        <div><strong style={{ color: '#0f172a' }}>Service & Warranty:</strong> <a href="tel:+918838100080" style={{ color: '#0284c7' }}>+91 88381 00080</a></div>
+                        <div><strong style={{ color: '#0f172a' }}>Sales & Institutional:</strong> <a href={formatTelHref(siteSettings.contact?.salesPhone)} style={{ color: '#0284c7' }}>{siteSettings.contact?.salesPhone}</a></div>
+                        <div><strong style={{ color: '#0f172a' }}>Service & Warranty:</strong> <a href={formatTelHref(siteSettings.contact?.supportPhone)} style={{ color: '#0284c7' }}>{siteSettings.contact?.supportPhone}</a></div>
                       </div>
                     </div>
                   </div>
@@ -254,10 +259,10 @@ export default function ContactPage() {
                         Email Correspondence:
                       </strong>
                       <div style={{ fontSize: '0.875rem', color: '#64748b', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                        <div><strong style={{ color: '#0f172a' }}>Commercial Sales:</strong> <a href="mailto:sales@mbdashcam.com" style={{ color: '#0284c7' }}>sales@mbdashcam.com</a></div>
-                        <div><strong style={{ color: '#0f172a' }}>Technical Support:</strong> <a href="mailto:support@mbdashcam.com" style={{ color: '#0284c7' }}>support@mbdashcam.com</a></div>
+                        <div><strong style={{ color: '#0f172a' }}>Commercial Sales:</strong> <a href={`mailto:${siteSettings.contact?.salesEmail}`} style={{ color: '#0284c7' }}>{siteSettings.contact?.salesEmail}</a></div>
+                        <div><strong style={{ color: '#0f172a' }}>Technical Support:</strong> <a href={`mailto:${siteSettings.contact?.supportEmail}`} style={{ color: '#0284c7' }}>{siteSettings.contact?.supportEmail}</a></div>
                         <div style={{ marginTop: '4px', fontSize: '0.8125rem' }}>
-                          Websites: <a href="https://www.mbdashcam.com" target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7' }}>www.mbdashcam.com</a> • <a href="https://www.metrobasket.in" target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7' }}>www.metrobasket.in</a>
+                          Websites: <a href={`https://${siteSettings.website || 'www.mbdashcam.com'}`} target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7' }}>{siteSettings.website || 'www.mbdashcam.com'}</a> • <a href={`https://${siteSettings.portalWebsite || 'www.metrobasket.in'}`} target="_blank" rel="noopener noreferrer" style={{ color: '#0284c7' }}>{siteSettings.portalWebsite || 'www.metrobasket.in'}</a>
                         </div>
                       </div>
                     </div>
@@ -270,7 +275,7 @@ export default function ContactPage() {
                         Business Operations:
                       </strong>
                       <span style={{ fontSize: '0.875rem', color: '#64748b' }}>
-                        Monday – Saturday: 9:00 AM – 7:00 PM IST
+                        {siteSettings.contact?.businessHours || 'Monday – Saturday: 9:00 AM – 7:00 PM IST'}
                       </span>
                     </div>
                   </div>
@@ -287,8 +292,8 @@ export default function ContactPage() {
                 }}
               >
                 <iframe
-                  title="MB Automotives India Kotagiri Facility Map"
-                  src={siteConfig.locations[0].googleMapsEmbedUrl}
+                  title={`${siteSettings.companyName || 'MB Automotives India'} Headquarters Map`}
+                  src={hqLocation.googleMapsEmbedUrl}
                   width="100%"
                   height="260"
                   style={{ border: 0, display: 'block' }}

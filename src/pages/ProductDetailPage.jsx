@@ -15,32 +15,44 @@ import {
   Video,
   ExternalLink
 } from 'lucide-react';
-import productsData from '../data/products.json';
 import ProductCard from '../components/ProductCard';
+import { useCatalogData } from '../cms/catalogService';
 
 export default function ProductDetailPage({ onOpenOrder }) {
   const { productId } = useParams();
+  const { products, loading } = useCatalogData();
 
-  const product =
-    productsData.find(
-      (p) => String(p.slug) === String(productId) || String(p.id) === String(productId)
-    ) || productsData[0];
+  const matchedProduct = products.find(
+    (p) => String(p.slug) === String(productId) || String(p.id) === String(productId)
+  );
+  const product = matchedProduct || products[0];
 
   const galleryImages =
-    product.gallery && product.gallery.length > 0
+    product?.gallery && product.gallery.length > 0
       ? product.gallery
-      : [product.thumbnail || product.image];
+      : [product?.thumbnail || product?.image];
 
-  const [activeImage, setActiveImage] = useState(galleryImages[0]);
+  const primaryImage = galleryImages[0];
+  const [activeImage, setActiveImage] = useState(primaryImage);
 
   useEffect(() => {
-    if (galleryImages && galleryImages.length > 0) {
-      setActiveImage(galleryImages[0]);
+    if (primaryImage) {
+      setActiveImage(primaryImage);
     }
-  }, [productId]);
+  }, [productId, product?.slug, primaryImage]);
+
+  if (loading && !matchedProduct) {
+    return (
+      <div className="product-detail-page" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 20px' }}>
+        <div style={{ textAlign: 'center', color: '#64748b', fontSize: '0.9375rem', fontWeight: 600 }}>
+          Loading product specifications...
+        </div>
+      </div>
+    );
+  }
 
   // Related products from same category
-  const relatedProducts = productsData
+  const relatedProducts = products
     .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 3);
 
@@ -251,7 +263,7 @@ export default function ProductDetailPage({ onOpenOrder }) {
                   </button>
 
                   <a
-                    href="/assets/docs/MB-Catalogue.pdf"
+                    href={product.brochureUrl || '/assets/docs/MB-Catalogue.pdf'}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary btn-lg"

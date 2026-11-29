@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import {
   Bus,
   Truck,
@@ -18,6 +18,21 @@ import {
 import siteConfig from '../data/siteConfig';
 
 export default function ApplicationsPage({ onOpenOrder }) {
+  const { appId } = useParams();
+
+  useEffect(() => {
+    if (!appId) return;
+    const aliasMap = {
+      'school-bus': 'school-buses',
+      'fleet-safety': 'driver-monitoring'
+    };
+    const targetId = aliasMap[appId] || appId;
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [appId]);
+
   const applicationCategories = [
     {
       id: 'school-buses',
@@ -124,7 +139,7 @@ export default function ApplicationsPage({ onOpenOrder }) {
       title: 'Motorcycles & Two-Wheeler Delivery',
       tagline: 'All-Weather IP67 Weatherproof Dual Cam',
       icon: Bike,
-      image: '/assets/products/mb-bike-black-box-b1-thumb.png',
+      image: '/assets/products/bike-black-box-b1-thumb.png',
       badge: 'DELIVERY & COMMUTER FLEET',
       challenges: [
         'Extreme exposure to monsoon rain, road dust, and severe chassis vibration.',

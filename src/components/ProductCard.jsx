@@ -151,6 +151,7 @@ export default function ProductCard({ product, onOpenOrder }) {
             Specs & Docs
           </Link>
           <button
+            type="button"
             onClick={() => onOpenOrder && onOpenOrder(product)}
             className="btn btn-primary btn-sm"
             style={{ width: '100%', fontSize: '0.75rem' }}

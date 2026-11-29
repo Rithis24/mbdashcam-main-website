@@ -1,9 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, CheckCircle, Users, ShoppingBag, ArrowRight, FileText, ShieldCheck, Award } from 'lucide-react';
-import siteConfig from '../data/siteConfig';
+import { useSiteContent, formatLocationAddress } from '../cms/siteContentService';
 
 export default function AboutPage({ onOpenOrder }) {
+  const { siteSettings } = useSiteContent();
+  const hqLocation = siteSettings.locations?.[0] || {};
+  const regionalLocation = siteSettings.locations?.[1] || {};
+
   return (
     <div className="about-page">
       {/* Banner */}
@@ -18,7 +22,7 @@ export default function AboutPage({ onOpenOrder }) {
         <div className="container">
           <div className="section-eyebrow section-eyebrow-dark">CORPORATE OVERVIEW</div>
           <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px' }}>
-            About MB Automotives India
+            About {siteSettings.companyName || 'MB Automotives India'}
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '1.125rem', maxWidth: '720px', lineHeight: 1.6 }}>
             A Unit of Metro Basket. Leading Indian commercial telematics and vehicle safety hardware manufacturer dedicated to zero-compromise road endurance.
@@ -97,8 +101,8 @@ export default function AboutPage({ onOpenOrder }) {
                 }}
               >
                 <img
-                  src="/assets/branding/about-hero-image.png"
-                  alt="MB Automotives Manufacturing Facility"
+                  src={siteSettings.branding?.aboutHeroImage || '/assets/branding/about-hero-image.png'}
+                  alt={`${siteSettings.companyName || 'MB Automotives'} Manufacturing Facility`}
                   loading="lazy"
                   style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
@@ -121,25 +125,27 @@ export default function AboutPage({ onOpenOrder }) {
                   <MapPin size={18} color="#0284c7" style={{ marginTop: '3px', flexShrink: 0 }} />
                   <div>
                     <strong style={{ fontSize: '0.875rem', color: '#0f172a', display: 'block' }}>
-                      Headquarters & Registered Facility:
+                      {hqLocation.title ? `${hqLocation.title}:` : 'Headquarters & Registered Facility:'}
                     </strong>
                     <span style={{ fontSize: '0.8125rem', color: '#64748b' }}>
-                      14/145, Niton Estate, Club Road, Kotagiri, Tamil Nadu - 643217
+                      {formatLocationAddress(hqLocation, { includeCountry: false })}
                     </span>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <MapPin size={18} color="#0284c7" style={{ marginTop: '3px', flexShrink: 0 }} />
-                  <div>
-                    <strong style={{ fontSize: '0.875rem', color: '#0f172a', display: 'block' }}>
-                      Regional Operations Base:
-                    </strong>
-                    <span style={{ fontSize: '0.8125rem', color: '#64748b' }}>
-                      Industrial Corridor, Guindy, Chennai, Tamil Nadu - 600032
-                    </span>
+                {regionalLocation.address && (
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                    <MapPin size={18} color="#0284c7" style={{ marginTop: '3px', flexShrink: 0 }} />
+                    <div>
+                      <strong style={{ fontSize: '0.875rem', color: '#0f172a', display: 'block' }}>
+                        {regionalLocation.title ? `${regionalLocation.title}:` : 'Regional Operations Base:'}
+                      </strong>
+                      <span style={{ fontSize: '0.8125rem', color: '#64748b' }}>
+                        {formatLocationAddress(regionalLocation, { includeCountry: false })}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>

@@ -17,9 +17,13 @@ import {
   Maximize2,
   X
 } from 'lucide-react';
+import { useMediaSupportContent } from '../cms/mediaSupportService';
+import { useGalleryContent } from '../cms/galleryService';
 
 export default function GalleryPage({ onOpenOrder }) {
   const { galleryType } = useParams();
+  const { galleryPlaylist: playlist } = useMediaSupportContent();
+  const { photos: deploymentPhotos, events: industryEvents } = useGalleryContent();
 
   // Tab State: 'all' | 'videos' | 'photos' | 'events' | 'benchmarks'
   const [activeTab, setActiveTab] = useState('all');
@@ -35,138 +39,6 @@ export default function GalleryPage({ onOpenOrder }) {
       setActiveTab('events');
     }
   }, [galleryType]);
-
-  const playlist = [
-    {
-      id: 1,
-      title: 'Dual 1080P Commercial Bus Road & Cabin Sync',
-      route: 'Bangalore – Salem NH44 Highway Route',
-      badge: 'DUAL 1080P RECORDING',
-      duration: '4:20 Min',
-      src: '/assets/videos/product-demo-1.mp4',
-      poster: '/assets/branding/about-hero-image.png',
-      desc: 'Simultaneous forward roadway view and interior passenger cabin monitoring under active heavy highway transit conditions with zero frame drops.'
-    },
-    {
-      id: 2,
-      title: 'AI Driver Monitoring System (DMS) Fatigue Detection',
-      route: 'Night Highway Intercity Luxury Coach',
-      badge: 'AI DMS ALARM',
-      duration: '3:15 Min',
-      src: '/assets/videos/product-demo-2.mp4',
-      poster: '/assets/products/mb-dms-driver-monitoring-system-gallery-1.jpg',
-      desc: 'Real-time eye closure, head-nod, and distraction detection triggering instant high-decibel in-cabin voice warnings on unlit highway routes.'
-    },
-    {
-      id: 3,
-      title: 'Ultrasonic Blind Spot Radar Escalating Buzzer Test',
-      route: 'Heavy Freight Trailer Loading Dock',
-      badge: 'PROXIMITY RADAR',
-      duration: '2:45 Min',
-      src: '/assets/videos/product-demo-1.mp4',
-      poster: '/assets/products/mb-parking-sensor-gallery-1.png',
-      desc: 'Graduated distance audible alerts and digital LED metric readout assisting heavy trailer reversing in tight warehouse bays.'
-    },
-    {
-      id: 4,
-      title: 'Heavy Monsoon Rain Night Vision Optical Test',
-      route: 'Western Ghats Wet Asphalt Incline',
-      badge: 'STARLIGHT OPTICS',
-      duration: '3:50 Min',
-      src: '/assets/videos/product-demo-2.mp4',
-      poster: '/assets/products/mb-bus-black-box-smart-gallery-1.jpg',
-      desc: 'F/1.8 wide aperture starlight optical sensor capturing clear lane markings and vehicle numbers through heavy wiper sweeps and road spray.'
-    }
-  ];
-
-  const deploymentPhotos = [
-    {
-      id: 'dep-1',
-      title: 'Windshield Dual-Lens Mount in Luxury Intercity Coach',
-      category: 'Coach Assembly',
-      image: '/assets/products/mb-bus-black-box-smart-3d.png',
-      desc: 'Concealed aviation cabling and lockable anti-tamper bracket installed cleanly behind central rear-view mirror.'
-    },
-    {
-      id: 'dep-2',
-      title: 'Driver Fatigue DMS Optical Sensor Pillar Alignment',
-      category: 'AI Safety Fitment',
-      image: '/assets/products/mb-dms-driver-monitoring-system-3d.png',
-      desc: 'A-pillar mounting angle calibrated for unobstructed eye blink and micro-sleep tracking even with eyeglasses.'
-    },
-    {
-      id: 'dep-3',
-      title: 'Heavy-Duty Reverse Radar IP68 Weather-Sealed Sensor',
-      category: 'Chassis Integration',
-      image: '/assets/products/mb-parking-sensor-3d.png',
-      desc: 'Chassis rear bumper placement with threaded locking metal couplings enduring road grit, mud, and water wash.'
-    },
-    {
-      id: 'dep-4',
-      title: 'Forward-Facing ADAS High-Definition Optics Feed',
-      category: 'Optical Telematics',
-      image: '/assets/products/adas-cameras-3d.png',
-      desc: 'High-mount optical module tracking highway headway distance and unintentional lane departure drift.'
-    },
-    {
-      id: 'dep-5',
-      title: 'Bus Black Box Smart Dual 1080P Core Architecture',
-      category: 'Hardware Rig',
-      image: '/assets/products/mb-bus-black-box-1-3d.png',
-      desc: 'Internal supercapacitor layout and DC 9V–36V surge suppression circuits housed inside rugged metal casing.'
-    },
-    {
-      id: 'dep-6',
-      title: 'Multi-Angle Passenger Cabin Safety Oversight',
-      category: 'Passenger Transit',
-      image: '/assets/products/ahd-1080p-vehicle-cameras-3d.png',
-      desc: 'Interior wide-angle panoramic view covering student seating, gangway aisles, and entry/exit doors.'
-    },
-    {
-      id: 'dep-7',
-      title: 'Two-Wheeler Delivery Fleet Dual Camera Mounting',
-      category: 'Two-Wheeler Logistics',
-      image: '/assets/products/mb-bike-black-box-smart-3d.png',
-      desc: 'IP67 submersible front and rear camera brackets fitted to delivery motorbike handlebars and tail cowl.'
-    },
-    {
-      id: 'dep-8',
-      title: 'Heavy Freight Trailer 4-Channel Synchronized Hub',
-      category: 'Logistics Fleet',
-      image: '/assets/products/mb-bus-black-box-t4-3d.png',
-      desc: '4-channel MDVR synchronizing front roadway, driver cabin, left blind spot, and rear trailer reversing camera.'
-    }
-  ];
-
-  const industryEvents = [
-    {
-      id: 'evt-1',
-      title: 'Commercial Vehicle Safety & Telematics Expo',
-      date: 'Auto Expo India Pavilion',
-      category: 'Industry Exhibition',
-      badge: 'TECH EXPO',
-      image: '/assets/events/event-1.webp',
-      desc: 'Demonstrating AI driver monitoring systems and supercapacitor bus black boxes to commercial fleet directors and transport federations.'
-    },
-    {
-      id: 'evt-2',
-      title: 'State Road Transport Corporation (SRTC) Depot Workshop',
-      date: 'Regional Engineering Base',
-      category: 'Depot Training',
-      badge: 'DEPOT CERTIFICATION',
-      image: '/assets/events/event-2.webp',
-      desc: 'Hands-on technician training for depot electricians on threaded aviation harness routing and fuse-tap electrical isolation.'
-    },
-    {
-      id: 'evt-3',
-      title: 'Commercial Coach Builders Alliance Summit',
-      date: 'OEM Assembly Forum',
-      category: 'OEM Conference',
-      badge: 'OEM ALLIANCE',
-      image: '/assets/events/event-3.webp',
-      desc: 'Collaborating with intercity bus body builders on standardizing factory-fitted dashcam wiring in new bus chassis.'
-    }
-  ];
 
   const currentVid = playlist[activeVideo] || playlist[0];
 
@@ -293,85 +165,106 @@ export default function GalleryPage({ onOpenOrder }) {
                 </p>
               </div>
 
-              <div className="gallery-showcase-grid">
-                {/* Left Main Video Viewport */}
-                <div
-                  style={{
-                    backgroundColor: '#000000',
-                    borderRadius: '14px',
-                    overflow: 'hidden',
-                    border: '1px solid #1e293b',
-                    boxShadow: 'var(--shadow-xl)'
-                  }}
-                >
-                  <video
-                    key={activeVideo}
-                    controls
-                    poster={currentVid.poster}
-                    style={{ width: '100%', maxHeight: '460px', objectFit: 'cover', display: 'block' }}
+              {currentVid ? (
+                <div className="gallery-showcase-grid">
+                  {/* Left Main Video Viewport */}
+                  <div
+                    style={{
+                      backgroundColor: '#000000',
+                      borderRadius: '14px',
+                      overflow: 'hidden',
+                      border: '1px solid #1e293b',
+                      boxShadow: 'var(--shadow-xl)'
+                    }}
                   >
-                    <source src={currentVid.src} type="video/mp4" />
-                    Your browser does not support HTML5 video playback.
-                  </video>
-
-                  <div style={{ padding: '20px 24px', backgroundColor: '#0a1122', color: '#ffffff', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
-                      <span className="badge badge-blue" style={{ fontSize: '0.6875rem' }}>
-                        {currentVid.badge}
-                      </span>
-                      <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
-                        {currentVid.route} • {currentVid.duration}
-                      </span>
-                    </div>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
-                      {currentVid.title}
-                    </h3>
-                    <p style={{ fontSize: '0.84375rem', color: '#94a3b8', lineHeight: 1.55, margin: 0 }}>
-                      {currentVid.desc}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Playlist Selector */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b', letterSpacing: '0.05em', marginBottom: '4px' }}>
-                    Select Test Clip ({playlist.length} Available)
-                  </div>
-
-                  {playlist.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      onClick={() => setActiveVideo(idx)}
-                      style={{
-                        padding: '14px 16px',
-                        borderRadius: '10px',
-                        border: activeVideo === idx ? '1px solid #0284c7' : '1px solid #e2e8f0',
-                        backgroundColor: activeVideo === idx ? '#f0f9ff' : '#ffffff',
-                        cursor: 'pointer',
-                        transition: 'all 0.18s ease',
-                        boxShadow: activeVideo === idx ? '0 2px 8px rgba(2, 132, 199, 0.12)' : 'none'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                        <Play
-                          size={14}
-                          color={activeVideo === idx ? '#0284c7' : '#64748b'}
-                          fill={activeVideo === idx ? '#0284c7' : 'none'}
+                    {currentVid.type === 'external' && currentVid.embedUrl ? (
+                      <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', backgroundColor: '#000000' }}>
+                        <iframe
+                          key={currentVid.id || activeVideo}
+                          src={currentVid.embedUrl}
+                          title={currentVid.title}
+                          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          allowFullScreen
                         />
-                        <span style={{ fontSize: '0.6875rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: activeVideo === idx ? '#0284c7' : '#64748b' }}>
-                          CLIP 0{idx + 1} • {item.badge}
+                      </div>
+                    ) : (
+                      <video
+                        key={currentVid.id || activeVideo}
+                        controls
+                        poster={currentVid.poster}
+                        style={{ width: '100%', maxHeight: '460px', objectFit: 'cover', display: 'block' }}
+                      >
+                        <source src={currentVid.src} type="video/mp4" />
+                        Your browser does not support HTML5 video playback.
+                      </video>
+                    )}
+
+                    <div style={{ padding: '20px 24px', backgroundColor: '#0a1122', color: '#ffffff', borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
+                        <span className="badge badge-blue" style={{ fontSize: '0.6875rem' }}>
+                          {currentVid.badge}
+                        </span>
+                        <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
+                          {currentVid.route} • {currentVid.duration}
                         </span>
                       </div>
-                      <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: activeVideo === idx ? '#0284c7' : '#0f172a', margin: '0 0 4px 0', lineHeight: 1.3 }}>
-                        {item.title}
-                      </h4>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                        {item.route}
-                      </div>
+                      <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px' }}>
+                        {currentVid.title}
+                      </h3>
+                      <p style={{ fontSize: '0.84375rem', color: '#94a3b8', lineHeight: 1.55, margin: 0 }}>
+                        {currentVid.desc}
+                      </p>
                     </div>
-                  ))}
+                  </div>
+
+                  {/* Right Playlist Selector */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: '#64748b', letterSpacing: '0.05em', marginBottom: '4px' }}>
+                      Select Test Clip ({playlist.length} Available)
+                    </div>
+
+                    {playlist.map((item, idx) => (
+                      <div
+                        key={item.id}
+                        onClick={() => setActiveVideo(idx)}
+                        style={{
+                          padding: '14px 16px',
+                          borderRadius: '10px',
+                          border: activeVideo === idx ? '1px solid #0284c7' : '1px solid #e2e8f0',
+                          backgroundColor: activeVideo === idx ? '#f0f9ff' : '#ffffff',
+                          cursor: 'pointer',
+                          transition: 'all 0.18s ease',
+                          boxShadow: activeVideo === idx ? '0 2px 8px rgba(2, 132, 199, 0.12)' : 'none'
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                          <Play
+                            size={14}
+                            color={activeVideo === idx ? '#0284c7' : '#64748b'}
+                            fill={activeVideo === idx ? '#0284c7' : 'none'}
+                          />
+                          <span style={{ fontSize: '0.6875rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: activeVideo === idx ? '#0284c7' : '#64748b' }}>
+                            CLIP 0{idx + 1} • {item.badge}
+                          </span>
+                        </div>
+                        <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: activeVideo === idx ? '#0284c7' : '#0f172a', margin: '0 0 4px 0', lineHeight: 1.3 }}>
+                          {item.title}
+                        </h4>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                          {item.route}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div style={{ padding: '40px 24px', textAlign: 'center', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+                  <p style={{ color: '#475569', fontSize: '0.9375rem', fontWeight: 600, margin: 0 }}>
+                    No demonstration videos are published yet.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -386,79 +279,87 @@ export default function GalleryPage({ onOpenOrder }) {
                 </p>
               </div>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
-                  gap: '20px'
-                }}
-              >
-                {deploymentPhotos.map((item) => (
-                  <div
-                    key={item.id}
-                    className="card"
-                    style={{
-                      padding: '16px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '12px'
-                    }}
-                  >
+              {deploymentPhotos.length > 0 ? (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+                    gap: '20px'
+                  }}
+                >
+                  {deploymentPhotos.map((item) => (
                     <div
+                      key={item.id}
+                      className="card"
                       style={{
-                        height: '180px',
-                        backgroundColor: '#070a12',
-                        borderRadius: '8px',
-                        overflow: 'hidden',
-                        marginBottom: '14px',
-                        position: 'relative',
-                        cursor: 'pointer'
+                        padding: '16px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '12px'
                       }}
-                      onClick={() => setLightboxImage(item)}
-                      title="Click to expand image"
                     >
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        loading="lazy"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
                       <div
                         style={{
-                          position: 'absolute',
-                          bottom: '8px',
-                          right: '8px',
-                          backgroundColor: 'rgba(0, 0, 0, 0.65)',
-                          borderRadius: '4px',
-                          padding: '4px 6px',
-                          color: '#ffffff',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          fontSize: '0.6875rem'
+                          height: '180px',
+                          backgroundColor: '#070a12',
+                          borderRadius: '8px',
+                          overflow: 'hidden',
+                          marginBottom: '14px',
+                          position: 'relative',
+                          cursor: 'pointer'
                         }}
+                        onClick={() => setLightboxImage(item)}
+                        title="Click to expand image"
                       >
-                        <Maximize2 size={11} />
-                        <span>Zoom</span>
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                        <div
+                          style={{
+                            position: 'absolute',
+                            bottom: '8px',
+                            right: '8px',
+                            backgroundColor: 'rgba(0, 0, 0, 0.65)',
+                            borderRadius: '4px',
+                            padding: '4px 6px',
+                            color: '#ffffff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontSize: '0.6875rem'
+                          }}
+                        >
+                          <Maximize2 size={11} />
+                          <span>Zoom</span>
+                        </div>
                       </div>
+
+                      <span className="badge badge-slate" style={{ alignSelf: 'flex-start', fontSize: '0.6875rem', marginBottom: '6px' }}>
+                        {item.categoryLabel || item.category}
+                      </span>
+
+                      <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px', lineHeight: 1.3 }}>
+                        {item.title}
+                      </h4>
+
+                      <p style={{ fontSize: '0.78125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                        {item.desc}
+                      </p>
                     </div>
-
-                    <span className="badge badge-slate" style={{ alignSelf: 'flex-start', fontSize: '0.6875rem', marginBottom: '6px' }}>
-                      {item.category}
-                    </span>
-
-                    <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px', lineHeight: 1.3 }}>
-                      {item.title}
-                    </h4>
-
-                    <p style={{ fontSize: '0.78125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ padding: '40px 24px', textAlign: 'center', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+                  <p style={{ color: '#475569', fontSize: '0.9375rem', fontWeight: 600, margin: 0 }}>
+                    No installation photographs are published yet.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -473,45 +374,53 @@ export default function GalleryPage({ onOpenOrder }) {
                 </p>
               </div>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                  gap: '24px'
-                }}
-              >
-                {industryEvents.map((evt) => (
-                  <div
-                    key={evt.id}
-                    className="card"
-                    style={{
-                      padding: '24px',
-                      backgroundColor: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '14px',
-                      display: 'flex',
-                      flexDirection: 'column'
-                    }}
-                  >
-                    <div style={{ height: '180px', backgroundColor: '#070a12', borderRadius: '8px', overflow: 'hidden', marginBottom: '16px' }}>
-                      <img src={evt.image} alt={evt.title} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              {industryEvents.length > 0 ? (
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                    gap: '24px'
+                  }}
+                >
+                  {industryEvents.map((evt) => (
+                    <div
+                      key={evt.id}
+                      className="card"
+                      style={{
+                        padding: '24px',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '14px',
+                        display: 'flex',
+                        flexDirection: 'column'
+                      }}
+                    >
+                      <div style={{ height: '180px', backgroundColor: '#070a12', borderRadius: '8px', overflow: 'hidden', marginBottom: '16px' }}>
+                        <img src={evt.image} alt={evt.title} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      </div>
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span className="badge badge-blue">{evt.badge}</span>
+                        <span style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}>{evt.date}</span>
+                      </div>
+
+                      <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px', lineHeight: 1.3 }}>
+                        {evt.title}
+                      </h3>
+
+                      <p style={{ fontSize: '0.8125rem', color: '#475569', lineHeight: 1.55, margin: 0 }}>
+                        {evt.desc}
+                      </p>
                     </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span className="badge badge-blue">{evt.badge}</span>
-                      <span style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}>{evt.date}</span>
-                    </div>
-
-                    <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px', lineHeight: 1.3 }}>
-                      {evt.title}
-                    </h3>
-
-                    <p style={{ fontSize: '0.8125rem', color: '#475569', lineHeight: 1.55, margin: 0 }}>
-                      {evt.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ padding: '40px 24px', textAlign: 'center', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+                  <p style={{ color: '#475569', fontSize: '0.9375rem', fontWeight: 600, margin: 0 }}>
+                    No corporate event records are published yet.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 

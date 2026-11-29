@@ -28,8 +28,10 @@ import {
   Phone
 } from 'lucide-react';
 import MbEmblem from './MbEmblem';
+import { useSiteContent, formatTelHref } from '../cms/siteContentService';
 
 export default function Header({ onOpenOrder }) {
+  const { siteSettings } = useSiteContent();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null); // 'products' | 'applications' | 'gallery' | 'resources'
   const [mobileExpandedSection, setMobileExpandedSection] = useState(null); // 'products' | 'applications' | 'gallery' | 'resources'
@@ -210,15 +212,23 @@ export default function Header({ onOpenOrder }) {
     <header ref={headerRef} className={`site-header ${scrolled ? 'scrolled' : ''}`}>
       <nav className="header-main-nav" aria-label="Main Navigation">
         {/* Brand Identity on the Left */}
-        <Link to="/" className="brand-logo-group" aria-label="MB Automotives India Homepage">
+        <Link to="/" className="brand-logo-group" aria-label={`${siteSettings.companyName || 'MB Automotives India'} Homepage`}>
           <div className="brand-logo-emblem-wrap">
-            <MbEmblem size={38} />
+            {siteSettings.branding?.customLogoIcon ? (
+              <img
+                src={siteSettings.branding.customLogoIcon}
+                alt={siteSettings.companyName}
+                style={{ width: '38px', height: '38px', objectFit: 'contain', borderRadius: '6px' }}
+              />
+            ) : (
+              <MbEmblem size={38} />
+            )}
           </div>
           <div className="brand-logo-text">
-            <span className="brand-logo-primary">MB AUTOMOTIVES INDIA</span>
+            <span className="brand-logo-primary">{(siteSettings.companyName || 'MB Automotives India').toUpperCase()}</span>
             <div className="brand-logo-subline">
-              <span className="brand-tagline">Your Safety, Our Priority</span>
-              <span className="brand-unit-tag">• A Unit of MetroBasket</span>
+              <span className="brand-tagline">{siteSettings.tagline || 'Your Safety, Our Priority'}</span>
+              <span className="brand-unit-tag">• {siteSettings.parentUnit || 'A Unit of MetroBasket'}</span>
             </div>
           </div>
         </Link>
@@ -776,12 +786,12 @@ export default function Header({ onOpenOrder }) {
               </a>
 
               <div className="mobile-nav-contact-strip">
-                <a href="tel:+919360101871" className="mobile-nav-call-link">
+                <a href={formatTelHref(siteSettings.contact?.salesPhone)} className="mobile-nav-call-link">
                   <Phone size={14} color="#38bdf8" />
-                  <span>Sales: +91 93601 01871</span>
+                  <span>Sales: {siteSettings.contact?.salesPhone}</span>
                 </a>
                 <span className="mobile-nav-divider">•</span>
-                <span className="mobile-nav-hours">Since 2019</span>
+                <span className="mobile-nav-hours">Since {siteSettings.operatingSince || 2019}</span>
               </div>
             </div>
           </div>

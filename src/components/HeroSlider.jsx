@@ -10,72 +10,18 @@ import {
   Pause
 } from 'lucide-react';
 
-export default function HeroSlider({ onOpenOrder }) {
+import { useHomePageContent } from '../cms/pageContentService';
+
+export default function HeroSlider({ onOpenOrder, sectionData }) {
+  const { sections } = useHomePageContent();
+  const heroSection = sectionData || sections.heroSliderSection;
+  const slides = heroSection?.slides || [];
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [progress, setProgress] = useState(0);
   const touchStartXRef = useRef(null);
-
-  // 4 Flagship Slides with the dark corporate cyan/blue theme and high-res imagery
-  const slides = [
-    {
-      id: 1,
-      counter: '01 / 04',
-      eyebrow: 'RECORDING EVERY KILOMETRE',
-      headlineWhite: 'Every drive,',
-      headlineHighlight: 'on record.',
-      subheadline:
-        'Dash cams, AI driver-monitoring and fleet recorders for cars, bikes, buses and trucks. Designed for visibility across every journey.',
-      primaryBtn: { text: 'Explore Products', link: '/products' },
-      secondaryBtn: { text: 'Get a Quote', action: 'quote' },
-      trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/hero/hero-adas-night-road.jpg',
-      badge: 'ADAS & FLEET SAFETY'
-    },
-    {
-      id: 2,
-      counter: '02 / 04',
-      eyebrow: 'INNOVATION ON THE ROAD',
-      headlineWhite: 'Safer journeys',
-      headlineHighlight: 'for every fleet.',
-      subheadline:
-        'High-tech vehicle solutions for bus and fleet monitoring, with road and cabin visibility on compatible systems.',
-      primaryBtn: { text: 'Explore Products', link: '/products' },
-      secondaryBtn: { text: 'Get a Quote', action: 'quote' },
-      trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/hero/hero-bus-surveillance-highway.jpg',
-      badge: 'BUS SURVEILLANCE'
-    },
-    {
-      id: 3,
-      counter: '03 / 04',
-      eyebrow: '360° VEHICLE TELEMATICS',
-      headlineWhite: 'Complete 360°',
-      headlineHighlight: 'vehicle vision.',
-      subheadline:
-        'Multi-channel MDVR systems with GX12 aviation metal screw locks, reversing radar sensors, and key-locked tamper-proof memory bays.',
-      primaryBtn: { text: 'Explore 360° Systems', link: '/products' },
-      secondaryBtn: { text: 'Get a Quote', action: 'quote' },
-      trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/hero/hero-360-multichannel-cockpit.jpg',
-      badge: '360° MULTI-CHANNEL MDVR'
-    },
-    {
-      id: 4,
-      counter: '04 / 04',
-      eyebrow: 'DRIVER MONITORING',
-      headlineWhite: 'Support the',
-      headlineHighlight: 'person at the wheel.',
-      subheadline:
-        'Driver-monitoring and forward-road awareness solutions for supported vehicle platforms.',
-      primaryBtn: { text: 'Explore solutions', link: '/products' },
-      secondaryBtn: { text: 'Get a Quote', action: 'quote' },
-      trustBadge: 'Thoughtful technology for the road ahead',
-      image: '/assets/hero/hero-driver-monitoring-cabin.jpg',
-      badge: 'DRIVER MONITORING'
-    }
-  ];
 
   const DURATION_MS = 5500;
   const TICK_MS = 50;
@@ -83,7 +29,7 @@ export default function HeroSlider({ onOpenOrder }) {
 
   // Automatic progress timer
   useEffect(() => {
-    if (isPaused || isHovered) return;
+    if (isPaused || isHovered || slides.length <= 1) return;
 
     const timer = setInterval(() => {
       setProgress((prev) => {
@@ -97,6 +43,12 @@ export default function HeroSlider({ onOpenOrder }) {
 
     return () => clearInterval(timer);
   }, [isPaused, isHovered, slides.length, STEP]);
+
+  if (heroSection?.disabled || slides.length === 0) {
+    return null;
+  }
+
+  const safeSlideIdx = currentSlide % slides.length;
 
   const goToSlide = (idx) => {
     setProgress(0);
@@ -133,7 +85,7 @@ export default function HeroSlider({ onOpenOrder }) {
     touchStartXRef.current = null;
   };
 
-  const activeSlide = slides[currentSlide];
+  const activeSlide = slides[safeSlideIdx];
 
   return (
     <section
@@ -249,7 +201,7 @@ export default function HeroSlider({ onOpenOrder }) {
                   {/* Dots / Active Pill with Cyan Progress Fill */}
                   <div className="hero-dots-track">
                     {slides.map((s, idx) => {
-                      const isActive = currentSlide === idx;
+                      const isActive = safeSlideIdx === idx;
                       return (
                         <button
                           key={s.id}

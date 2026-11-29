@@ -223,11 +223,11 @@ export default function PartnersPage({ onOpenOrder }) {
                   <p style={{ fontSize: '0.75rem', color: '#64748b' }}>Our commercial director will reach out within 24 hours.</p>
                 </div>
               ) : (
-                <form onSubmit={(e) => { e.preventDefault(); setPartnerFormSubmitted(true); }} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <form onSubmit={(e) => { e.preventDefault(); e.target.reset(); setPartnerFormSubmitted(true); }} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>Apply for Dealership</h4>
-                  <input type="text" placeholder="Dealership / Business Name" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
-                  <input type="tel" placeholder="Phone Number" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
-                  <input type="text" placeholder="State / Operating Region" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
+                  <input type="text" aria-label="Dealership or Business Name" placeholder="Dealership / Business Name" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
+                  <input type="tel" aria-label="Phone Number" placeholder="Phone Number" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
+                  <input type="text" aria-label="State or Operating Region" placeholder="State / Operating Region" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
                   <button type="submit" className="btn btn-primary" style={{ width: '100%', height: '38px', fontWeight: 700, fontSize: '0.8125rem' }}>
                     Submit Dealer Application
                   </button>

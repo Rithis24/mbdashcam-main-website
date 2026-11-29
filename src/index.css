@@ -3176,6 +3176,12 @@ h1, h2, h3, h4, h5, h6 {
     grid-template-columns: 1fr;
     gap: 32px;
   }
+  .application-detail-card {
+    grid-template-columns: 1fr !important;
+  }
+  .application-detail-card > div {
+    order: initial !important;
+  }
   .hero-media-wrapper {
     margin-top: 12px;
   }

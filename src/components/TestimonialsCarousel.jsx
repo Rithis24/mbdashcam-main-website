@@ -1,14 +1,19 @@
 import React, { useState } from 'react';
 import { Star, ChevronLeft, ChevronRight, Quote, ShieldCheck } from 'lucide-react';
-import siteConfig from '../data/siteConfig';
+import { useSiteContent } from '../cms/siteContentService';
 
 export default function TestimonialsCarousel() {
-  const testimonials = siteConfig.testimonials || [];
+  const { testimonials } = useSiteContent();
   const [currentIndex, setCurrentIndex] = useState(0);
+
+  if (!testimonials || testimonials.length === 0) {
+    return null;
+  }
 
   // Group into pages of 2 cards on desktop
   const itemsPerPage = 2;
-  const maxPages = Math.ceil(testimonials.length / itemsPerPage);
+  const maxPages = Math.max(1, Math.ceil(testimonials.length / itemsPerPage));
+  const safeIndex = currentIndex % maxPages;
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev - 1 + maxPages) % maxPages);
@@ -19,8 +24,8 @@ export default function TestimonialsCarousel() {
   };
 
   const visibleReviews = testimonials.slice(
-    currentIndex * itemsPerPage,
-    currentIndex * itemsPerPage + itemsPerPage
+    safeIndex * itemsPerPage,
+    safeIndex * itemsPerPage + itemsPerPage
   );
 
   return (
@@ -131,7 +136,7 @@ export default function TestimonialsCarousel() {
                 width: currentIndex === idx ? '24px' : '8px',
                 height: '8px',
                 borderRadius: '4px',
-                backgroundColor: currentIndex === idx ? 'var(--color-accent)' : '#cbd5e1',
+                backgroundColor: safeIndex === idx ? 'var(--color-accent)' : '#cbd5e1',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease'
               }}

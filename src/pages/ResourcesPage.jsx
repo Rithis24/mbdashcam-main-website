@@ -14,72 +14,17 @@ import {
   Layers,
   ArrowRight
 } from 'lucide-react';
-import siteConfig from '../data/siteConfig';
+import { useSiteContent, formatTelHref } from '../cms/siteContentService';
+import { useMediaSupportContent } from '../cms/mediaSupportService';
 
 export default function ResourcesPage() {
+  const { siteSettings } = useSiteContent();
+  const { faqs: faqData } = useMediaSupportContent();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [openFaq, setOpenFaq] = useState(null);
 
-  const faqData = [
-    {
-      id: 1,
-      category: 'power',
-      question: 'Why does MB Automotives use Supercapacitors instead of Lithium Batteries?',
-      answer:
-        'Standard lithium batteries frequently overheat, swell, and pose severe thermal fire hazards when exposed to prolonged Indian summer solar baking on commercial windshields (which regularly exceeds 65°C to 70°C). MB Automotives uses automotive-grade dual supercapacitors rated from -20°C to +75°C continuous soak. Supercapacitors provide millions of charge-discharge cycles, zero swell risk, and sufficient reserve power to safely save the final incident file when vehicle ignition turns off.'
-    },
-    {
-      id: 2,
-      category: 'power',
-      question: 'How does DC 9V–36V dynamic voltage clamping protect against heavy diesel alternators?',
-      answer:
-        'Commercial 24V bus and truck electrical systems frequently generate extreme inductive voltage kickback spikes (transient overvoltages exceeding 50V) during diesel starter motor turnover. MB Automotives commercial hardware features built-in industrial TVS diode suppression and step-down power conversion that safely clamps surges up to 36V DC, preventing circuit board blowout and ensuring uninterrupted continuous recording.'
-    },
-    {
-      id: 3,
-      category: 'hardware',
-      question: 'What are threaded GX12 aviation connectors and why are they required on buses?',
-      answer:
-        'Consumer dashcams use standard USB or 3.5mm push-fit plugs that easily shake loose on rough Indian highways, causing fatal power drops or video flickering. Our commercial bus black boxes and truck cameras use heavy-duty GX12 4-pin metal couplings with knurled screw-locking threads. Once tightened, they cannot be disconnected by transit vibration, chassis flex, or accidental passenger contact.'
-    },
-    {
-      id: 4,
-      category: 'dms-adas',
-      question: 'How do the AI Driver Monitoring System (DMS) cameras operate at night?',
-      answer:
-        'The MB DMS camera uses a 940nm invisible infrared illuminator combined with a dedicated neural computer vision processing unit. Even in completely pitch-dark bus cabins without interior lighting, the system accurately tracks the driver’s facial landmarks, eyelid blink duration, eye closure, yawning frequency, and head nod angles, alerting the driver via high-decibel spoken cabin audio in real time before micro-sleep occurs.'
-    },
-    {
-      id: 5,
-      category: 'storage',
-      question: 'What happens when the memory card fills up during a long journey?',
-      answer:
-        'All MB Automotives dashcams use seamless FIFO (First-In, First-Out) loop recording. When storage capacity is reached, the system automatically overwrites the oldest non-critical video segment without a single dropped frame between clips. Emergency incident recordings triggered by the 3-axis G-Sensor or SOS button are automatically locked into a dedicated protected directory that is immune to automatic loop overwriting.'
-    },
-    {
-      id: 6,
-      category: 'warranty',
-      question: 'What is the procedure for registering and claiming hardware warranty?',
-      answer:
-        'Fleet buyers and vehicle owners can register their hardware online at our Warranty Portal within 30 days of fitment by providing the serial number (S/N) and dealer tax invoice. Commercial systems include 24 months of full factory warranty. In case of any technical issue, our pan-India service depots provide on-site diagnostics, harness testing, and immediate unit replacement.'
-    },
-    {
-      id: 7,
-      category: 'telematics',
-      question: 'Can fleet managers view live 4G video streaming from their central office?',
-      answer:
-        'Yes. Our 4G-enabled commercial models connect directly to the MB Fleet CMS Cloud platform (hosted on high-speed Indian server infrastructure for low latency and data residency compliance). Fleet dispatchers can view multi-camera live video feeds, real-time GPS speed and location, historical route playback, and receive instant alert notifications on desktop and Android mobile clients.'
-    },
-    {
-      id: 8,
-      category: 'hardware',
-      question: 'Is the storage card protected against unauthorized driver tampering or removal?',
-      answer:
-        'Yes. Commercial models such as the MB Bus Black Box Smart and MB Bus T4 feature a heavy physical key lock on the SD/SIM access bay. Without the designated fleet manager key, drivers or unauthorized personnel cannot access, eject, or tamper with the recording media.'
-    }
-  ];
-
+  const hasInstallationFaqs = faqData.some((f) => f.category === 'installation');
   const categories = [
     { id: 'all', label: 'All FAQs' },
     { id: 'power', label: 'Power & Supercapacitors' },
@@ -87,7 +32,8 @@ export default function ResourcesPage() {
     { id: 'dms-adas', label: 'AI DMS & ADAS' },
     { id: 'storage', label: 'Storage & Loop Writes' },
     { id: 'telematics', label: '4G Cloud & Telematics' },
-    { id: 'warranty', label: 'Warranty & Service' }
+    { id: 'warranty', label: 'Warranty & Service' },
+    ...(hasInstallationFaqs ? [{ id: 'installation', label: 'Depot Installation & Wiring' }] : [])
   ];
 
   const filteredFaqs = faqData.filter((faq) => {
@@ -124,6 +70,7 @@ export default function ResourcesPage() {
             <Search size={18} color="#94a3b8" style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
+              aria-label="Search engineering FAQs and technical guides"
               placeholder="Search by topic, e.g., supercapacitors, aviation cable, 9V-36V, warranty..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -302,9 +249,9 @@ export default function ResourcesPage() {
               <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.5, marginBottom: '16px' }}>
                 Speak directly to an automotive telematics technician for on-site depot installation assistance.
               </p>
-              <a href="tel:+918838100080" className="btn btn-primary btn-sm">
+              <a href={formatTelHref(siteSettings.contact?.supportPhone)} className="btn btn-primary btn-sm">
                 <Phone size={14} />
-                <span>+91 88381 00080</span>
+                <span>{siteSettings.contact?.supportPhone || '+91 88381 00080'}</span>
               </a>
             </div>
           </div>

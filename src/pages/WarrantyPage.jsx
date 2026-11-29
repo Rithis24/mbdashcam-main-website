@@ -12,10 +12,11 @@ import {
   Phone,
   Mail
 } from 'lucide-react';
-import productsData from '../data/products.json';
+import { useCatalogData } from '../cms/catalogService';
 import siteConfig from '../data/siteConfig';
 
 export default function WarrantyPage() {
+  const { products } = useCatalogData();
   const [activeTab, setActiveTab] = useState('register'); // 'register' | 'check'
 
   // Registration Form State
@@ -29,7 +30,7 @@ export default function WarrantyPage() {
     state: 'Tamil Nadu',
     pincode: '',
     productCategory: 'MB Bus Dash Camera',
-    productModel: productsData[0]?.title || '',
+    productModel: products[0]?.title || products[0]?.name || '',
     serialNumber: '',
     imeiNumber: '',
     purchaseDate: '',
@@ -256,7 +257,7 @@ export default function WarrantyPage() {
                         state: 'Tamil Nadu',
                         pincode: '',
                         productCategory: 'MB Bus Dash Camera',
-                        productModel: productsData[0]?.title || '',
+                        productModel: products[0]?.title || products[0]?.name || '',
                         serialNumber: '',
                         imeiNumber: '',
                         purchaseDate: '',
@@ -461,7 +462,7 @@ export default function WarrantyPage() {
                         onChange={(e) => setFormData({ ...formData, productModel: e.target.value })}
                         required
                       >
-                        {productsData.map((p) => (
+                        {products.map((p) => (
                           <option key={p.id} value={p.title || p.name}>
                             {p.title || p.name}
                           </option>
@@ -594,6 +595,7 @@ export default function WarrantyPage() {
                       </span>
                       <input
                         type="file"
+                        aria-label="Upload Purchase Invoice or Bill"
                         accept="image/*,.pdf"
                         style={{ fontSize: '0.75rem' }}
                         onChange={(e) => setFormData({ ...formData, invoiceFile: e.target.files[0] })}
@@ -610,6 +612,7 @@ export default function WarrantyPage() {
                       </span>
                       <input
                         type="file"
+                        aria-label="Upload Serial Barcode Sticker Photo"
                         accept="image/*"
                         style={{ fontSize: '0.75rem' }}
                         onChange={(e) => setFormData({ ...formData, serialPhoto: e.target.files[0] })}
@@ -668,6 +671,7 @@ export default function WarrantyPage() {
                   <Search size={16} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
                   <input
                     type="text"
+                    aria-label="Enter Serial Number or Warranty Reference ID"
                     required
                     placeholder="Enter Serial Number or MB-WAR-XXXXXX"
                     value={querySerial}

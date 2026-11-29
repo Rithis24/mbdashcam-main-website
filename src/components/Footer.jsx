@@ -2,8 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Globe, ChevronRight, FileText, ShieldCheck, Award } from 'lucide-react';
 import MbEmblem from './MbEmblem';
+import { useSiteContent, formatTelHref, formatLocationAddress } from '../cms/siteContentService';
 
 export default function Footer({ onOpenOrder }) {
+  const { siteSettings } = useSiteContent();
+  const hqLocation = siteSettings.locations?.[0] || {};
+  const hqAddressText = formatLocationAddress(hqLocation, { includeCountry: true, includeDistrict: true });
+  const customLogoIcon = siteSettings.branding?.customLogoIcon;
+
   return (
     <footer className="figma-footer">
       <div className="container">
@@ -11,18 +17,26 @@ export default function Footer({ onOpenOrder }) {
           {/* Column 1: Company Profile */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              <MbEmblem size={44} />
+              {customLogoIcon ? (
+                <img
+                  src={customLogoIcon}
+                  alt={siteSettings.companyName}
+                  style={{ width: '44px', height: '44px', objectFit: 'contain', borderRadius: '8px' }}
+                />
+              ) : (
+                <MbEmblem size={44} />
+              )}
               <div>
                 <div style={{ color: '#ffffff', fontWeight: 800, fontSize: '1.125rem', letterSpacing: '-0.01em' }}>
-                  MB AUTOMOTIVES INDIA
+                  {(siteSettings.companyName || 'MB Automotives India').toUpperCase()}
                 </div>
                 <div style={{ fontSize: '0.6875rem', textTransform: 'uppercase', color: '#0284c7', fontWeight: 600, letterSpacing: '0.05em' }}>
-                  A Unit of MetroBasket • Since 2019
+                  {siteSettings.parentUnit || 'A Unit of MetroBasket'} • Since {siteSettings.operatingSince || 2019}
                 </div>
               </div>
             </div>
             <p style={{ fontSize: '0.84375rem', lineHeight: 1.6, color: '#94a3b8', marginBottom: '14px' }}>
-              Your Safety, Our Priority. Manufacturer and system integrator of intelligent bus black boxes, edge AI driver monitoring (DMS), ADAS safety cameras, and high-precision vehicle telemetry engineered for Indian road environments.
+              {siteSettings.tagline || 'Your Safety, Our Priority'}. Manufacturer and system integrator of intelligent bus black boxes, edge AI driver monitoring (DMS), ADAS safety cameras, and high-precision vehicle telemetry engineered for Indian road environments.
             </p>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
               <span className="badge badge-dark">ISO 9001:2015</span>
@@ -149,10 +163,10 @@ export default function Footer({ onOpenOrder }) {
                 <MapPin size={17} color="#0284c7" style={{ marginTop: '2px', flexShrink: 0 }} />
                 <div>
                   <strong style={{ color: '#e2e8f0', display: 'block', marginBottom: '2px' }}>
-                    Registered Facility:
+                    {hqLocation.title ? `${hqLocation.title}:` : 'Registered Facility:'}
                   </strong>
                   <span style={{ color: '#94a3b8', lineHeight: 1.5 }}>
-                    14/145, Niton Estate, Club Road, Kotagiri, The Nilgiris, Tamil Nadu - 643217, India.
+                    {hqAddressText}.
                   </span>
                 </div>
               </div>
@@ -161,7 +175,7 @@ export default function Footer({ onOpenOrder }) {
                 <Phone size={16} color="#0284c7" style={{ flexShrink: 0 }} />
                 <div>
                   <div style={{ color: '#e2e8f0', fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Sales & Institutional:</div>
-                  <a href="tel:+919360101871" style={{ color: '#cbd5e1' }}>+91 93601 01871</a>
+                  <a href={formatTelHref(siteSettings.contact?.salesPhone)} style={{ color: '#cbd5e1' }}>{siteSettings.contact?.salesPhone}</a>
                 </div>
               </div>
 
@@ -169,24 +183,24 @@ export default function Footer({ onOpenOrder }) {
                 <Phone size={16} color="#0284c7" style={{ flexShrink: 0 }} />
                 <div>
                   <div style={{ color: '#e2e8f0', fontWeight: 600, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Service & Warranty:</div>
-                  <a href="tel:+918838100080" style={{ color: '#cbd5e1' }}>+91 88381 00080</a>
+                  <a href={formatTelHref(siteSettings.contact?.supportPhone)} style={{ color: '#cbd5e1' }}>{siteSettings.contact?.supportPhone}</a>
                 </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Mail size={16} color="#0284c7" style={{ flexShrink: 0 }} />
                 <div>
-                  <a href="mailto:sales@mbdashcam.com" style={{ color: '#cbd5e1', display: 'block' }}>sales@mbdashcam.com</a>
-                  <a href="mailto:support@mbdashcam.com" style={{ color: '#94a3b8', display: 'block' }}>support@mbdashcam.com</a>
+                  <a href={`mailto:${siteSettings.contact?.salesEmail}`} style={{ color: '#cbd5e1', display: 'block' }}>{siteSettings.contact?.salesEmail}</a>
+                  <a href={`mailto:${siteSettings.contact?.supportEmail}`} style={{ color: '#94a3b8', display: 'block' }}>{siteSettings.contact?.supportEmail}</a>
                 </div>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Globe size={16} color="#0284c7" style={{ flexShrink: 0 }} />
                 <div>
-                  <a href="https://www.mbdashcam.com" target="_blank" rel="noopener noreferrer" style={{ color: '#cbd5e1' }}>www.mbdashcam.com</a>
+                  <a href={`https://${siteSettings.website || 'www.mbdashcam.com'}`} target="_blank" rel="noopener noreferrer" style={{ color: '#cbd5e1' }}>{siteSettings.website || 'www.mbdashcam.com'}</a>
                   {' • '}
-                  <a href="https://www.metrobasket.in" target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8' }}>www.metrobasket.in</a>
+                  <a href={`https://${siteSettings.portalWebsite || 'www.metrobasket.in'}`} target="_blank" rel="noopener noreferrer" style={{ color: '#94a3b8' }}>{siteSettings.portalWebsite || 'www.metrobasket.in'}</a>
                 </div>
               </div>
             </div>
@@ -196,7 +210,7 @@ export default function Footer({ onOpenOrder }) {
         {/* Bottom Bar */}
         <div className="figma-footer-bottom">
           <div>
-            © {new Date().getFullYear()} <strong>MB AUTOMOTIVES INDIA</strong> (A Unit of MetroBasket). Operating Since 2019. Tagline: <em>"Your Safety, Our Priority"</em>. All rights reserved.
+            © {new Date().getFullYear()} <strong>{(siteSettings.companyName || 'MB Automotives India').toUpperCase()}</strong> ({siteSettings.parentUnit || 'A Unit of MetroBasket'}). Operating Since {siteSettings.operatingSince || 2019}. Tagline: <em>"{siteSettings.tagline || 'Your Safety, Our Priority'}"</em>. All rights reserved.
           </div>
 
           <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>

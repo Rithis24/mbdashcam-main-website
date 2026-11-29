@@ -11,94 +11,14 @@ import {
   Wrench,
   CheckCircle
 } from 'lucide-react';
+import { useGalleryContent, PHOTO_GALLERY_FILTER_TABS } from '../cms/galleryService';
 
 export default function PhotoGalleryPage({ onOpenOrder }) {
+  const { photos } = useGalleryContent();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [lightboxImage, setLightboxImage] = useState(null);
 
-  const photos = [
-    {
-      id: 'photo-1',
-      title: 'Intercity Luxury Coach Windshield Dual-Lens Mount',
-      category: 'bus',
-      categoryLabel: 'Bus & Coach Installation',
-      src: '/assets/products/mb-bus-black-box-smart-3d.png',
-      desc: 'Concealed aviation cabling and lockable anti-tamper bracket installed cleanly behind central rear-view mirror on Volvo B11R chassis.',
-      specs: ['Concealed roofline wire routing', 'Anti-tamper Allen screw locking bracket', 'Zero driver vision obstruction']
-    },
-    {
-      id: 'photo-2',
-      title: 'Driver Fatigue DMS Optical Sensor A-Pillar Alignment',
-      category: 'dms',
-      categoryLabel: 'AI Safety & DMS Fitment',
-      src: '/assets/products/mb-dms-driver-monitoring-system-3d.png',
-      desc: 'A-pillar mounting angle calibrated for unobstructed eye blink and micro-sleep tracking even with reflective eyeglasses or sunglasses.',
-      specs: ['Direct driver eye-level optical axis', 'Infrared illumination unaffected by darkness', 'Vibration-damped swivel mount']
-    },
-    {
-      id: 'photo-3',
-      title: 'Commercial Heavy-Duty Reverse Radar IP68 Weather-Sealed Sensor',
-      category: 'sensors',
-      categoryLabel: 'Sensors & Chassis Fitment',
-      src: '/assets/products/mb-parking-sensor-3d.png',
-      desc: 'Chassis rear bumper placement with threaded locking metal couplings enduring road grit, mud, and continuous high-pressure water washes.',
-      specs: ['IP68 water immersion seal', 'Threaded metal aviation couplings', 'Dynamic 0.3m–2.5m obstacle detection']
-    },
-    {
-      id: 'photo-4',
-      title: 'Forward-Facing ADAS High-Definition Optics Module',
-      category: 'dms',
-      categoryLabel: 'AI Safety & ADAS Fitment',
-      src: '/assets/products/adas-cameras-3d.png',
-      desc: 'High-mount optical module tracking highway headway distance and unintentional lane departure drift on heavy commercial tractors.',
-      specs: ['Optical headway calibration', 'Multi-lane trajectory tracking', 'Direct aviation coupling to MDVR']
-    },
-    {
-      id: 'photo-5',
-      title: 'Bus Black Box Smart Dual 1080P Core Architecture Anatomy',
-      category: 'hardware',
-      categoryLabel: 'Hardware Rig Anatomy',
-      src: '/assets/products/mb-bus-black-box-1-3d.png',
-      desc: 'Internal supercapacitor layout and DC 9V–36V surge suppression circuits housed inside rugged heat-dissipating metal casing.',
-      specs: ['Dual 75°C rated supercapacitors', 'Transient voltage clamping diodes', 'Heavy gauge automotive motherboard']
-    },
-    {
-      id: 'photo-6',
-      title: 'Multi-Angle Passenger Cabin Safety & Gangway Oversight',
-      category: 'bus',
-      categoryLabel: 'Bus & Coach Installation',
-      src: '/assets/products/ahd-1080p-vehicle-cameras-3d.png',
-      desc: 'Interior wide-angle panoramic view covering student seating, gangway aisles, and front passenger boarding doors on school bus fleet.',
-      specs: ['140° wide field of view', 'Infrared night passenger coverage', 'Microphone audio synchronization']
-    },
-    {
-      id: 'photo-7',
-      title: 'Two-Wheeler Delivery Fleet Dual Camera Motorcycle Mounting',
-      category: 'bike',
-      categoryLabel: 'Motorcycle Fleet Fitment',
-      src: '/assets/products/mb-bike-black-box-smart-3d.png',
-      desc: 'IP67 submersible front and rear camera brackets fitted to delivery motorbike handlebars and rear license tail cowl.',
-      specs: ['IP67 fully waterproof optics', 'Hardwired ignition auto start-stop', 'Vibration-isolated clamp fixtures']
-    },
-    {
-      id: 'photo-8',
-      title: 'Heavy Freight Trailer 4-Channel Synchronized Hub',
-      category: 'hardware',
-      categoryLabel: 'Hardware Rig Anatomy',
-      src: '/assets/products/mb-bus-black-box-t4-3d.png',
-      desc: '4-channel MDVR synchronizing front roadway, driver cabin, left blind spot, and rear trailer reversing camera feeds.',
-      specs: ['4-channel GX12 aviation inputs', 'Key-locked SD memory card door', 'GPS NavIC telematics module']
-    }
-  ];
-
-  const categories = [
-    { id: 'all', label: 'All Fitments' },
-    { id: 'bus', label: 'Bus & Coach' },
-    { id: 'dms', label: 'AI DMS & ADAS' },
-    { id: 'sensors', label: 'Radar & Sensors' },
-    { id: 'hardware', label: 'Hardware Anatomy' },
-    { id: 'bike', label: 'Motorcycles' }
-  ];
+  const categories = PHOTO_GALLERY_FILTER_TABS;
 
   const filteredPhotos =
     selectedCategory === 'all'
@@ -300,82 +220,93 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
             ))}
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
-              gap: '24px'
-            }}
-          >
-            {filteredPhotos.map((item) => (
-              <div
-                key={item.id}
-                className="card"
-                style={{
-                  padding: '16px',
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  transition: 'all 0.25s ease',
-                  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.04)'
-                }}
-              >
-                {/* Image Stage with Zoom */}
+          {filteredPhotos.length > 0 ? (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+                gap: '24px'
+              }}
+            >
+              {filteredPhotos.map((item) => (
                 <div
+                  key={item.id}
+                  className="card"
                   style={{
-                    position: 'relative',
-                    height: '200px',
-                    backgroundColor: '#070a12',
-                    borderRadius: '10px',
-                    overflow: 'hidden',
-                    marginBottom: '14px',
-                    cursor: 'pointer'
+                    padding: '16px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '14px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    transition: 'all 0.25s ease',
+                    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.04)'
                   }}
-                  onClick={() => setLightboxImage(item)}
-                  title="Click to zoom image"
                 >
-                  <img
-                    src={item.src}
-                    alt={item.title}
-                    loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
+                  {/* Image Stage with Zoom */}
                   <div
                     style={{
-                      position: 'absolute',
-                      bottom: '8px',
-                      right: '8px',
-                      backgroundColor: 'rgba(0, 0, 0, 0.75)',
-                      borderRadius: '6px',
-                      padding: '4px 8px',
-                      color: '#ffffff',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '0.6875rem'
+                      position: 'relative',
+                      height: '200px',
+                      backgroundColor: '#070a12',
+                      borderRadius: '10px',
+                      overflow: 'hidden',
+                      marginBottom: '14px',
+                      cursor: 'pointer'
                     }}
+                    onClick={() => setLightboxImage(item)}
+                    title="Click to zoom image"
                   >
-                    <Maximize2 size={12} />
-                    <span>Expand</span>
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      loading="lazy"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: '8px',
+                        right: '8px',
+                        backgroundColor: 'rgba(0, 0, 0, 0.75)',
+                        borderRadius: '6px',
+                        padding: '4px 8px',
+                        color: '#ffffff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        fontSize: '0.6875rem'
+                      }}
+                    >
+                      <Maximize2 size={12} />
+                      <span>Expand</span>
+                    </div>
                   </div>
+
+                  <span className="badge badge-slate" style={{ alignSelf: 'flex-start', fontSize: '0.6875rem', marginBottom: '8px' }}>
+                    {item.categoryLabel}
+                  </span>
+
+                  <h3 style={{ fontSize: '0.9375rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px', lineHeight: 1.35 }}>
+                    {item.title}
+                  </h3>
+
+                  <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.55, margin: 0, flexGrow: 1 }}>
+                    {item.desc}
+                  </p>
                 </div>
-
-                <span className="badge badge-slate" style={{ alignSelf: 'flex-start', fontSize: '0.6875rem', marginBottom: '8px' }}>
-                  {item.categoryLabel}
-                </span>
-
-                <h3 style={{ fontSize: '0.9375rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px', lineHeight: 1.35 }}>
-                  {item.title}
-                </h3>
-
-                <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.55, margin: 0, flexGrow: 1 }}>
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+              <p style={{ color: '#475569', fontSize: '0.9375rem', fontWeight: 600, margin: '0 0 8px 0' }}>
+                No installation photographs are published in this gallery yet.
+              </p>
+              <Link to="/video-gallery" style={{ color: '#0284c7', fontSize: '0.875rem', fontWeight: 600, textDecoration: 'none' }}>
+                View Published Product Videos →
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

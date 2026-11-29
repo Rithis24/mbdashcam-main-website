@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle, Package, Truck, Phone, Mail, Building, FileText } from 'lucide-react';
-import productsData from '../data/products.json';
+import { useCatalogData } from '../cms/catalogService';
 
 export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
+  const { products } = useCatalogData();
   const [formData, setFormData] = useState({
     productName: '',
     quantity: '1-5 Units',
@@ -27,10 +28,10 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
     } else {
       setFormData((prev) => ({
         ...prev,
-        productName: prev.productName || (productsData[0]?.title || '')
+        productName: prev.productName || (products[0]?.title || products[0]?.name || '')
       }));
     }
-  }, [preselectedProduct, isOpen]);
+  }, [preselectedProduct, isOpen, products]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -190,7 +191,7 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
                   required
                 >
-                  {productsData.map((p) => (
+                  {products.map((p) => (
                     <option key={p.id} value={p.title || p.name}>
                       {p.title || p.name} — ({p.category})
                     </option>

@@ -10,186 +10,12 @@ import {
   Clock,
   Filter
 } from 'lucide-react';
+import { useMediaSupportContent } from '../cms/mediaSupportService';
 
 export default function VideoGalleryPage({ onOpenOrder }) {
+  const { videos } = useMediaSupportContent();
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'external' | 'local' | 'bus' | 'dms'
   const [activeVideoId, setActiveVideoId] = useState(1);
-
-  // 8 Curated Field Demonstration & Telematics Videos (4 Local Archive + 4 External Streams)
-  const videos = [
-    {
-      id: 1,
-      type: 'local',
-      title: 'Bus Camera System Unboxing & Hardware Overview',
-      category: 'Product Demonstration',
-      filterCategory: 'bus',
-      duration: '36 Seconds',
-      badge: 'HARDWARE UNBOXING',
-      streamType: 'Self-Hosted Vault',
-      resolution: '1080P Full HD',
-      poster: '/assets/videos/truck-camera-poster.jpg',
-      src: '/assets/videos/product-demo-1.mp4',
-      route: 'Depot Inspection & Hardware Unboxing',
-      desc: 'An authentic bench-test unboxing showing the complete dual-camera bus surveillance system: high-contrast 7-inch dashboard monitor, rugged front and cabin camera lenses, threaded aviation lock cables, and automotive fuse harness.',
-      keyPoints: [
-        'High-contrast 7-inch commercial IPS dashboard monitor',
-        'Dual road-facing and interior cabin night-vision cameras',
-        'Threaded GX12 4-pin aviation screw couplings',
-        'DC 9V–36V heavy diesel vehicle power adapter'
-      ]
-    },
-    {
-      id: 2,
-      type: 'local',
-      title: 'AI Driver Monitoring System (DMS) Active In-Cabin Prompts',
-      category: 'AI Safety & DMS',
-      filterCategory: 'dms',
-      duration: '29 Seconds',
-      badge: 'AI DMS PROMPTS',
-      streamType: 'Self-Hosted Vault',
-      resolution: 'Edge Neural Vision',
-      poster: '/assets/videos/driver-monitoring-poster.jpg',
-      src: '/assets/videos/product-demo-2.mp4',
-      route: 'In-Cabin Real-Time Testing',
-      desc: 'Live edge neural processing demonstration highlighting prompt audible voice alerts for hazardous driver behaviors: eye fatigue, head nod drowsiness, smartphone distractions, and obstructed camera lens.',
-      keyPoints: [
-        'Sub-second drowsiness and eyelid micro-sleep detection',
-        'Audible high-decibel spoken alerts in cabin',
-        'Night-vision infrared sensor unaffected by dark cabins or sunglasses',
-        'Seamless event logging to commercial MDVR hub'
-      ]
-    },
-    {
-      id: 3,
-      type: 'external',
-      title: 'MB Bus Black Box Smart — 4G Live Telematics & Cloud CMS Field Stream',
-      category: 'Bus & Fleet Telematics',
-      filterCategory: 'bus',
-      duration: '3:45 Min',
-      badge: '4G CLOUD TELEMATICS',
-      streamType: 'YouTube Stream',
-      resolution: '1080P 60FPS Stream',
-      poster: '/assets/branding/hero-windshield-cockpit.jpg',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/5qap5aO4i9A',
-      externalUrl: 'https://www.youtube.com/watch?v=5qap5aO4i9A',
-      route: 'Intercity Bus Fleet Live GPS & Web CMS Stream',
-      desc: 'Real-time cloud CMS streaming demonstration showing live multi-channel bus video streaming over 4G LTE, dual TF card mirroring, and automated remote alert triggers for geofencing and overspeeding.',
-      keyPoints: [
-        'Real-time 4G LTE cellular streaming to centralized web dispatch CMS',
-        'Synchronized GPS vehicle tracking and breadcrumb speed telemetry',
-        'Remote snapshot capture and live driver intercom callout',
-        'DC 9V–36V surge-proof automotive power filtering'
-      ]
-    },
-    {
-      id: 4,
-      type: 'external',
-      title: 'MB AI DMS & Forward ADAS Dual-Sensor Commercial Vehicle Test',
-      category: 'AI Safety & DMS',
-      filterCategory: 'dms',
-      duration: '4:12 Min',
-      badge: 'AI ADAS & DMS TEST',
-      streamType: 'YouTube Stream',
-      resolution: 'AI Neural 1080P',
-      poster: '/assets/products/mb-dms-driver-monitoring-system-gallery-1.jpg',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/7hPq2V_2Wb0',
-      externalUrl: 'https://www.youtube.com/watch?v=7hPq2V_2Wb0',
-      route: 'Dual-Channel Active Cabin Road Safety Test',
-      desc: 'Synchronized forward road collision warning (FCW) alongside real-time driver fatigue telemetry. Edge AI neural computer vision evaluates following distance, lane departure, and driver eye gaze simultaneously.',
-      keyPoints: [
-        'Forward Collision Warning (FCW) & Lane Departure (LDW)',
-        'Simultaneous driver pupil dilation and head angle tracking',
-        'Immediate voice caution prompts in under 350ms',
-        'Tamper-proof encrypted MP4 incident black-box clip archiving'
-      ]
-    },
-    {
-      id: 5,
-      type: 'local',
-      title: 'Dual 1080P Commercial Bus Road & Cabin Sync Highway Drive',
-      category: 'Highway Endurance',
-      filterCategory: 'bus',
-      duration: '4:20 Minutes',
-      badge: 'DUAL 1080P RECORDING',
-      streamType: 'Self-Hosted Vault',
-      resolution: '1080P 30FPS Dual',
-      poster: '/assets/hero/hero-bus-surveillance-highway.jpg',
-      src: '/assets/videos/product-demo-1.mp4',
-      route: 'Bangalore – Salem NH44 Highway Route',
-      desc: 'Simultaneous forward roadway view and interior passenger cabin monitoring under active heavy highway transit conditions with zero frame drops, wide dynamic range headlight glare compensation, and supercapacitor reliability.',
-      keyPoints: [
-        'Dual-channel synchronized audio & video timestamping',
-        '75°C solar-baked windshield supercapacitor endurance',
-        'Starlight low-noise sensor capturing highway license plates',
-        'Continuous loop recording with zero footage gaps'
-      ]
-    },
-    {
-      id: 6,
-      type: 'external',
-      title: 'MB Bike Black Box Smart — Monsoon IP67 Waterproof & High Vibration Road Test',
-      category: 'Two-Wheeler Dashcam',
-      filterCategory: 'other',
-      duration: '2:15 Min',
-      badge: 'IP67 MONSOON TEST',
-      streamType: 'YouTube Stream',
-      resolution: 'Dual 1080P 30FPS',
-      poster: '/assets/products/mb-bike-black-box-smart-thumb.png',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/fJ9rUzIMcZQ',
-      externalUrl: 'https://www.youtube.com/watch?v=fJ9rUzIMcZQ',
-      route: 'Two-Wheeler Urban Delivery Monsoon Trial',
-      desc: 'Rigorous field test of the front and rear IP67 waterproof cameras under torrential rain, high engine vibration damping, and emergency G-sensor incident file locking for commercial delivery motorcycles.',
-      keyPoints: [
-        'Complete IP67 lens sealing against high-pressure water and road mud',
-        'Solid-state vibration dampening for motorcycle handlebar mount',
-        'Automatic ignition-linked engine on/off recording triggers',
-        'Dual wide-angle 140° lenses covering blind spots'
-      ]
-    },
-    {
-      id: 7,
-      type: 'local',
-      title: 'Ultrasonic Blind Spot Radar Escalating Buzzer & Reversing Test',
-      category: 'Proximity Radar',
-      filterCategory: 'other',
-      duration: '2:45 Minutes',
-      badge: 'PROXIMITY RADAR',
-      streamType: 'Self-Hosted Vault',
-      resolution: '0.3m–2.5m Radar Range',
-      poster: '/assets/products/mb-parking-sensor-gallery-1.png',
-      src: '/assets/videos/product-demo-2.mp4',
-      route: 'Commercial Freight Trailer Loading Dock',
-      desc: 'Graduated distance audible alerts and digital LED metric readout assisting heavy trailer reversing in tight warehouse bays, eliminating dangerous blind spots.',
-      keyPoints: [
-        'IP68 waterproof ultrasonic transducers impervious to road grit',
-        'Real-time metric LED cabin distance readout',
-        'Multi-stage audible frequency buzzer warning',
-        'Instant activation on reverse gear engagement'
-      ]
-    },
-    {
-      id: 8,
-      type: 'external',
-      title: 'MB Commercial Reversing Radar — Warehouse Bay Blind Spot Docking Test',
-      category: 'Ultrasonic Radar',
-      filterCategory: 'other',
-      duration: '1:58 Min',
-      badge: 'BLIND SPOT DOCKING',
-      streamType: 'YouTube Stream',
-      resolution: '0.3m–2.5m Radar Range',
-      poster: '/assets/products/mb-parking-sensor-thumb.png',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/0T3649xYyoc',
-      externalUrl: 'https://www.youtube.com/watch?v=0T3649xYyoc',
-      route: 'Freight Trailer Loading Dock Bay',
-      desc: 'Field demonstration showing ultrasonic reversing radar sensors installed on heavy cargo trailers, with graduated audible buzzer frequency and digital cabin distance readout for zero-incident docking.',
-      keyPoints: [
-        'Heavy-gauge metal sensor brackets for bumper mounting',
-        'Instant obstacle acquisition speed < 50ms',
-        'Reverse gear auto-trigger without manual switchgear',
-        'Audible buzzer audible up to 90dB in noisy depot yards'
-      ]
-    }
-  ];
 
   // Filter video playlist
   const filteredVideos = videos.filter((v) => {
@@ -203,6 +29,8 @@ export default function VideoGalleryPage({ onOpenOrder }) {
 
   // Ensure current active video is always valid
   const currentVid = videos.find((v) => v.id === activeVideoId) || filteredVideos[0] || videos[0];
+  const externalCount = videos.filter((v) => v.type === 'external').length;
+  const localCount = videos.filter((v) => v.type === 'local').length;
 
   return (
     <div className="video-gallery-page">
@@ -311,8 +139,8 @@ export default function VideoGalleryPage({ onOpenOrder }) {
 
               {[
                 { key: 'all', label: `All Videos (${videos.length})` },
-                { key: 'external', label: 'YouTube Streams (4)' },
-                { key: 'local', label: 'Self-Hosted Vault (4)' },
+                { key: 'external', label: `YouTube Streams (${externalCount})` },
+                { key: 'local', label: `Self-Hosted Vault (${localCount})` },
                 { key: 'bus', label: 'Bus & Fleet MDVR' },
                 { key: 'dms', label: 'AI DMS & Safety' }
               ].map((chip) => {
@@ -345,18 +173,19 @@ export default function VideoGalleryPage({ onOpenOrder }) {
             </span>
           </div>
 
-          <div className="gallery-showcase-grid" style={{ display: 'grid', gridTemplateColumns: '1.45fr 0.85fr', gap: '32px', alignItems: 'flex-start' }}>
-            {/* Left: Active Dual-Mode Video Player (HTML5 / YouTube Embed) */}
-            <div
-              style={{
-                backgroundColor: '#000000',
-                borderRadius: '16px',
-                overflow: 'hidden',
-                border: '1px solid #1e293b',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.25)'
-              }}
-            >
-              {currentVid.type === 'external' ? (
+          {currentVid ? (
+            <div className="gallery-showcase-grid" style={{ display: 'grid', gridTemplateColumns: '1.45fr 0.85fr', gap: '32px', alignItems: 'flex-start' }}>
+              {/* Left: Active Dual-Mode Video Player (HTML5 / YouTube Embed) */}
+              <div
+                style={{
+                  backgroundColor: '#000000',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  border: '1px solid #1e293b',
+                  boxShadow: '0 20px 40px rgba(0, 0, 0, 0.25)'
+                }}
+              >
+                {currentVid.type === 'external' ? (
                 /* Responsive 16:9 External Embed Player */
                 <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', backgroundColor: '#000000' }}>
                   <iframe
@@ -429,19 +258,21 @@ export default function VideoGalleryPage({ onOpenOrder }) {
                 </p>
 
                 {/* Technical highlights checklist */}
-                <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.04)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.08)', marginBottom: '20px' }}>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>
-                    Demonstrated Technical Capabilities
+                {currentVid.keyPoints && currentVid.keyPoints.length > 0 && (
+                  <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.04)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255, 255, 255, 0.08)', marginBottom: '20px' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>
+                      Demonstrated Technical Capabilities
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
+                      {currentVid.keyPoints.map((pt, i) => (
+                        <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.8125rem', color: '#e2e8f0' }}>
+                          <CheckCircle size={14} color="#38bdf8" style={{ marginTop: '2px', flexShrink: 0 }} />
+                          <span>{pt}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px' }}>
-                    {currentVid.keyPoints.map((pt, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.8125rem', color: '#e2e8f0' }}>
-                        <CheckCircle size={14} color="#38bdf8" style={{ marginTop: '2px', flexShrink: 0 }} />
-                        <span>{pt}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                )}
 
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                   <button
@@ -488,101 +319,114 @@ export default function VideoGalleryPage({ onOpenOrder }) {
                 </span>
               </div>
 
-              {filteredVideos.map((vid) => {
-                const isSelected = currentVid.id === vid.id;
-                return (
-                  <div
-                    key={vid.id}
-                    onClick={() => setActiveVideoId(vid.id)}
-                    style={{
-                      padding: '14px 16px',
-                      borderRadius: '12px',
-                      border: isSelected ? '2px solid #0284c7' : '1px solid #e2e8f0',
-                      backgroundColor: isSelected ? '#f0f9ff' : '#ffffff',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      boxShadow: isSelected ? '0 4px 14px rgba(2, 132, 199, 0.14)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-                      display: 'flex',
-                      gap: '14px',
-                      alignItems: 'center'
-                    }}
-                  >
-                    {/* Thumbnail with Play Icon & Badge */}
+              {filteredVideos.length > 0 ? (
+                filteredVideos.map((vid) => {
+                  const isSelected = currentVid.id === vid.id;
+                  return (
                     <div
+                      key={vid.id}
+                      onClick={() => setActiveVideoId(vid.id)}
                       style={{
-                        width: '94px',
-                        height: '66px',
-                        borderRadius: '8px',
-                        overflow: 'hidden',
-                        position: 'relative',
-                        backgroundColor: '#070a12',
-                        flexShrink: 0
+                        padding: '14px 16px',
+                        borderRadius: '12px',
+                        border: isSelected ? '2px solid #0284c7' : '1px solid #e2e8f0',
+                        backgroundColor: isSelected ? '#f0f9ff' : '#ffffff',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                        boxShadow: isSelected ? '0 4px 14px rgba(2, 132, 199, 0.14)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+                        display: 'flex',
+                        gap: '14px',
+                        alignItems: 'center'
                       }}
                     >
-                      <img
-                        src={vid.poster}
-                        alt={vid.title}
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
+                      {/* Thumbnail with Play Icon & Badge */}
                       <div
                         style={{
-                          position: 'absolute',
-                          inset: 0,
-                          backgroundColor: 'rgba(0, 0, 0, 0.4)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center'
+                          width: '94px',
+                          height: '66px',
+                          borderRadius: '8px',
+                          overflow: 'hidden',
+                          position: 'relative',
+                          backgroundColor: '#070a12',
+                          flexShrink: 0
                         }}
                       >
-                        <Play
-                          size={18}
-                          color={isSelected ? '#38bdf8' : '#ffffff'}
-                          fill={isSelected ? '#38bdf8' : '#ffffff'}
+                        <img
+                          src={vid.poster}
+                          alt={vid.title}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
-                      </div>
-                    </div>
-
-                    <div style={{ flexGrow: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <span
+                        <div
                           style={{
-                            fontSize: '0.65625rem',
-                            fontWeight: 800,
-                            color: isSelected ? '#0284c7' : '#64748b',
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.04em'
+                            position: 'absolute',
+                            inset: 0,
+                            backgroundColor: 'rgba(0, 0, 0, 0.4)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
                           }}
                         >
-                          {vid.streamType}
-                        </span>
-                        <span style={{ fontSize: '0.6875rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
-                          {vid.duration}
-                        </span>
+                          <Play
+                            size={18}
+                            color={isSelected ? '#38bdf8' : '#ffffff'}
+                            fill={isSelected ? '#38bdf8' : '#ffffff'}
+                          />
+                        </div>
                       </div>
-                      <h3
-                        style={{
-                          fontSize: '0.84375rem',
-                          fontWeight: 700,
-                          color: isSelected ? '#0284c7' : '#0f172a',
-                          margin: '0 0 3px 0',
-                          lineHeight: 1.3,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
-                        }}
-                        title={vid.title}
-                      >
-                        {vid.title}
-                      </h3>
-                      <div style={{ fontSize: '0.71875rem', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {vid.route}
+
+                      <div style={{ flexGrow: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                          <span
+                            style={{
+                              fontSize: '0.65625rem',
+                              fontWeight: 800,
+                              color: isSelected ? '#0284c7' : '#64748b',
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.04em'
+                            }}
+                          >
+                            {vid.streamType}
+                          </span>
+                          <span style={{ fontSize: '0.6875rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
+                            {vid.duration}
+                          </span>
+                        </div>
+                        <h3
+                          style={{
+                            fontSize: '0.84375rem',
+                            fontWeight: 700,
+                            color: isSelected ? '#0284c7' : '#0f172a',
+                            margin: '0 0 3px 0',
+                            lineHeight: 1.3,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                          title={vid.title}
+                        >
+                          {vid.title}
+                        </h3>
+                        <div style={{ fontSize: '0.71875rem', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {vid.route}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              ) : (
+                <div style={{ padding: '24px', textAlign: 'center', backgroundColor: '#f8fafc', borderRadius: '10px', border: '1px dashed #cbd5e1', color: '#64748b', fontSize: '0.84375rem' }}>
+                  No videos match the selected filter.
+                </div>
+              )}
             </div>
           </div>
+          ) : (
+            <div style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+              <p style={{ color: '#475569', fontSize: '0.9375rem', fontWeight: 600, margin: 0 }}>
+                No demonstration videos are published yet.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 

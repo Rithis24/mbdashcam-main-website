@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -38,135 +38,204 @@ import HeroSlider from '../components/HeroSlider';
 import PartnerLogoSlider from '../components/PartnerLogoSlider';
 import CertificateLogoSlider from '../components/CertificateLogoSlider';
 import VideoShowcaseSlider from '../components/VideoShowcaseSlider';
-import siteConfig from '../data/siteConfig';
-import productsData from '../data/products.json';
+import { useSiteContent, formatTelHref } from '../cms/siteContentService';
+import { useCatalogData, buildShowcaseProducts } from '../cms/catalogService';
+import { useHomePageContent } from '../cms/pageContentService';
+import { useMediaSupportContent } from '../cms/mediaSupportService';
+
+const WHY_CHOOSE_ICON_MAP = {
+  Zap,
+  ShieldCheck,
+  Activity,
+  Cable,
+  Lock,
+  Radio,
+  Cpu,
+  Thermometer,
+  Moon,
+  Award
+};
+
+const DEFAULT_TRENDING_PRODUCTS = [
+  {
+    id: 'trend-1',
+    title: 'MB Bus Black Box Smart',
+    category: 'Bus & Commercial Dashcams',
+    badge: 'TOP TRENDING 2025',
+    badgeColor: '#0284c7',
+    image: '/assets/products/mb-bus-black-box-smart-3d.png',
+    slug: 'mb-bus-black-box-smart',
+    specs: ['Dual 1080P Road & Cabin Sync', 'DC 9V–36V Clamped Voltage', 'Dual Supercapacitors (-20°C to +75°C)', 'Lockable Anti-Tamper SD Bay'],
+    desc: 'Industry benchmark dual-lens transit camera synchronized for commercial passenger coaches and interstate bus fleets.'
+  },
+  {
+    id: 'trend-2',
+    title: 'MB Black Box DMS (Driver Monitoring)',
+    category: 'Driver Monitoring & ADAS',
+    badge: 'NEURAL AI VISION',
+    badgeColor: '#00b4d8',
+    image: '/assets/products/mb-dms-driver-monitoring-system-3d.png',
+    slug: 'mb-black-box-dms',
+    specs: ['Infrared 940nm Night Eye Tracking', 'Drowsiness & Micro-Sleep Alarm', 'Mobile Phone Distraction Alert', 'In-Cabin Spoken Voice Speaker'],
+    desc: 'Edge neural computer vision detecting fatigue, yawning, and distractions in pitch-dark night cabins.'
+  },
+  {
+    id: 'trend-3',
+    title: 'MB Car Black Box C2 Dual UHD',
+    category: 'Car & Light Vehicle Dashcams',
+    badge: 'DUAL ULTRA HD',
+    badgeColor: '#10b981',
+    image: '/assets/products/mb-car-black-box-c2-3d.png',
+    slug: 'mb-car-black-box-c2',
+    specs: ['Dual-Lens Road & Cabin Sensor', 'Emergency G-Sensor File Lock', 'Supercapacitor Heat Endurance', 'Mobile WiFi Instant Clip Export'],
+    desc: 'Discreet stealth windshield dashcam engineered for high thermal resilience without volatile lithium batteries.'
+  }
+];
+
+const DEFAULT_NEW_LAUNCH_PRODUCTS = [
+  {
+    id: 'launch-1',
+    title: 'MB Bus Black Box T4 System',
+    category: 'Bus & Multi-Channel MDVR',
+    badge: 'NEW 2025 LAUNCH',
+    badgeColor: '#ef4444',
+    image: '/assets/products/mb-bus-black-box-t4-3d.png',
+    slug: 'mb-bus-black-box-t4',
+    specs: ['4-Channel Synchronized Video', 'GX12 Threaded Aviation Couplings', 'Heavy Metal Vibration-Damped Enclosure', 'Panic NC GPIO Emergency Output'],
+    desc: 'Heavy-duty 4-channel vehicle recording hub engineered for heavy freight trailers and city transit buses.'
+  },
+  {
+    id: 'launch-2',
+    title: 'AHD 1080P Vehicle Cameras',
+    category: 'Accessories & Exterior Optics',
+    badge: 'IP68 WEATHERPROOF',
+    badgeColor: '#38bdf8',
+    image: '/assets/products/ahd-1080p-vehicle-cameras-3d.png',
+    slug: 'ahd-1080p-vehicle-cameras',
+    specs: ['Full HD 1080P Metal Housing', 'IP68 Immersion & Wash Proof', 'Starlight Night Headlight Glare Shield', 'Wide 140° Optical Field of View'],
+    desc: 'Rugged exterior side and reverse cameras built to endure harsh monsoons, road grit, and power washers.'
+  },
+  {
+    id: 'launch-3',
+    title: 'Bus and Truck Parking Sensors',
+    category: 'Vehicle Sensors & Radar',
+    badge: 'COMMERCIAL RADAR',
+    badgeColor: '#f59e0b',
+    image: '/assets/products/mb-parking-sensor-3d.png',
+    slug: 'bus-and-truck-parking-sensors',
+    specs: ['Heavy-Duty Ultrasonic Transducers', '0.3m to 2.5m Precision Detection', 'In-Cabin Graduated Buzzer Warning', 'DC 12V–36V Commercial Feed'],
+    desc: 'Eliminates dangerous trailer rear blind spots during warehouse cargo dock reversing maneuvers.'
+  }
+];
+
+const DEFAULT_UPCOMING_PRODUCTS = [
+  {
+    id: 'upcoming-1',
+    title: 'MB AIS-140 NavIC Telematics Hub',
+    category: 'Next-Gen Intelligent Telematics',
+    badge: 'COMING SOON • Q2 2025',
+    badgeColor: '#8b5cf6',
+    image: '/assets/products/mb-bus-black-box-t4-3d.png',
+    slug: 'mb-accessories',
+    specs: ['Govt. NavIC / IRNSS Satellite Receiver', 'Dual 4G M2M eSIM Cloud Sync', '8-Channel AI MDVR Architecture', 'Up to 2TB Shock-Isolated SSD Storage'],
+    desc: 'Next-generation intelligent vehicle surveillance gateway meeting IS 16833:2018 national fleet standards.'
+  },
+  {
+    id: 'upcoming-2',
+    title: 'MB Bike Black Box Smart Dual 4K',
+    category: 'Motorcycle & Delivery Fleets',
+    badge: 'NEXT-GEN HARDWARE',
+    badgeColor: '#ec4899',
+    image: '/assets/products/mb-bike-black-box-smart-3d.png',
+    slug: 'mb-bike-black-box-smart',
+    specs: ['Front & Rear Dual 4K UHD Lenses', 'IP67 Submersible Weather Seal', 'Ignition Auto-On Loop Start', 'Vibration Damped Motorcycle Mounts'],
+    desc: 'High-endurance optical recording engineered specifically for two-wheeler logistics and delivery motorbikes.'
+  },
+  {
+    id: 'upcoming-3',
+    title: 'MB Neural ADAS Vision Module v2',
+    category: 'Driver Monitoring & ADAS',
+    badge: 'ADVANCED AI VISION',
+    badgeColor: '#06b6d4',
+    image: '/assets/products/adas-cameras-3d.png',
+    slug: 'adas-cameras',
+    specs: ['Forward Collision Warning (FCW)', 'Lane Departure Drift Alert (LDW)', 'Millisecond Edge AI Processing', 'Direct Aviation Harness Interface'],
+    desc: 'High-precision computer vision neural model delivering real-time auditory warnings on unlit Indian national highways.'
+  }
+];
 
 export default function HomePage({ onOpenOrder }) {
+  const { products } = useCatalogData();
+  const { siteSettings, testimonials } = useSiteContent();
+  const { sections, seo } = useHomePageContent();
+  const { videos } = useMediaSupportContent();
+
+  useEffect(() => {
+    if (!seo?.metaTitle) return undefined;
+    const prevTitle = document.title;
+    document.title = seo.metaTitle;
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [seo?.metaTitle]);
+
+  const {
+    heroSliderSection,
+    aboutSection,
+    whyChooseUsSection,
+    reviewsSection,
+    productCategoryGridSection,
+    productShowcaseSection,
+    channelPartnersSection,
+    certificatesSection,
+    videoGallerySection,
+    b2bCtaSection
+  } = sections;
+
   // Tabs for: "Trending Now Box with 3D Images, New Launch the same, Upcoming Products also Same"
   const [activeShowcaseTab, setActiveShowcaseTab] = useState('trending'); // 'trending' | 'new-launch' | 'upcoming'
 
   // Reviews carousel state
   const [reviewIdx, setReviewIdx] = useState(0);
-  const reviews = siteConfig.testimonials || [];
+  const reviews = testimonials || [];
+  const safeReviewIdx = reviews.length > 0 ? reviewIdx % reviews.length : 0;
 
   const handlePrevReview = () => {
+    if (reviews.length === 0) return;
     setReviewIdx((prev) => (prev === 0 ? reviews.length - 1 : prev - 1));
   };
 
   const handleNextReview = () => {
+    if (reviews.length === 0) return;
     setReviewIdx((prev) => (prev + 1) % reviews.length);
   };
 
-  // 1. Trending Now Products
-  const trendingProducts = [
-    {
-      id: 'trend-1',
-      title: 'MB Bus Black Box Smart',
-      category: 'Bus & Commercial Dashcams',
-      badge: 'TOP TRENDING 2025',
-      badgeColor: '#0284c7',
-      image: '/assets/products/mb-bus-black-box-smart-3d.png',
-      slug: 'mb-bus-black-box-smart',
-      specs: ['Dual 1080P Road & Cabin Sync', 'DC 9V–36V Clamped Voltage', 'Dual Supercapacitors (-20°C to +75°C)', 'Lockable Anti-Tamper SD Bay'],
-      desc: 'Industry benchmark dual-lens transit camera synchronized for commercial passenger coaches and interstate bus fleets.'
-    },
-    {
-      id: 'trend-2',
-      title: 'MB Black Box DMS (Driver Monitoring)',
-      category: 'Driver Monitoring & ADAS',
-      badge: 'NEURAL AI VISION',
-      badgeColor: '#00b4d8',
-      image: '/assets/products/mb-dms-driver-monitoring-system-3d.png',
-      slug: 'mb-black-box-dms',
-      specs: ['Infrared 940nm Night Eye Tracking', 'Drowsiness & Micro-Sleep Alarm', 'Mobile Phone Distraction Alert', 'In-Cabin Spoken Voice Speaker'],
-      desc: 'Edge neural computer vision detecting fatigue, yawning, and distractions in pitch-dark night cabins.'
-    },
-    {
-      id: 'trend-3',
-      title: 'MB Car Black Box C2 Dual UHD',
-      category: 'Car & Light Vehicle Dashcams',
-      badge: 'DUAL ULTRA HD',
-      badgeColor: '#10b981',
-      image: '/assets/products/mb-car-black-box-c2-3d.png',
-      slug: 'mb-car-black-box-c2',
-      specs: ['Dual-Lens Road & Cabin Sensor', 'Emergency G-Sensor File Lock', 'Supercapacitor Heat Endurance', 'Mobile WiFi Instant Clip Export'],
-      desc: 'Discreet stealth windshield dashcam engineered for high thermal resilience without volatile lithium batteries.'
-    }
-  ];
+  // 1. Trending Now Products (Sanity CMS flagged items with local fallback)
+  const trendingProducts = buildShowcaseProducts(
+    products,
+    DEFAULT_TRENDING_PRODUCTS,
+    'isTrending',
+    'FEATURED TRENDING',
+    '#0284c7'
+  );
 
-  // 2. New Launches
-  const newLaunchProducts = [
-    {
-      id: 'launch-1',
-      title: 'MB Bus Black Box T4 System',
-      category: 'Bus & Multi-Channel MDVR',
-      badge: 'NEW 2025 LAUNCH',
-      badgeColor: '#ef4444',
-      image: '/assets/products/mb-bus-black-box-t4-3d.png',
-      slug: 'mb-bus-black-box-t4',
-      specs: ['4-Channel Synchronized Video', 'GX12 Threaded Aviation Couplings', 'Heavy Metal Vibration-Damped Enclosure', 'Panic NC GPIO Emergency Output'],
-      desc: 'Heavy-duty 4-channel vehicle recording hub engineered for heavy freight trailers and city transit buses.'
-    },
-    {
-      id: 'launch-2',
-      title: 'AHD 1080P Vehicle Cameras',
-      category: 'Accessories & Exterior Optics',
-      badge: 'IP68 WEATHERPROOF',
-      badgeColor: '#38bdf8',
-      image: '/assets/products/ahd-1080p-vehicle-cameras-3d.png',
-      slug: 'ahd-1080p-vehicle-cameras',
-      specs: ['Full HD 1080P Metal Housing', 'IP68 Immersion & Wash Proof', 'Starlight Night Headlight Glare Shield', 'Wide 140° Optical Field of View'],
-      desc: 'Rugged exterior side and reverse cameras built to endure harsh monsoons, road grit, and power washers.'
-    },
-    {
-      id: 'launch-3',
-      title: 'Bus and Truck Parking Sensors',
-      category: 'Vehicle Sensors & Radar',
-      badge: 'COMMERCIAL RADAR',
-      badgeColor: '#f59e0b',
-      image: '/assets/products/mb-parking-sensor-3d.png',
-      slug: 'bus-and-truck-parking-sensors',
-      specs: ['Heavy-Duty Ultrasonic Transducers', '0.3m to 2.5m Precision Detection', 'In-Cabin Graduated Buzzer Warning', 'DC 12V–36V Commercial Feed'],
-      desc: 'Eliminates dangerous trailer rear blind spots during warehouse cargo dock reversing maneuvers.'
-    }
-  ];
+  // 2. New Launches (Sanity CMS flagged items with local fallback)
+  const newLaunchProducts = buildShowcaseProducts(
+    products,
+    DEFAULT_NEW_LAUNCH_PRODUCTS,
+    'isNewLaunch',
+    'NEW LAUNCH',
+    '#ef4444'
+  );
 
-  // 3. Upcoming Products
-  const upcomingProducts = [
-    {
-      id: 'upcoming-1',
-      title: 'MB AIS-140 NavIC Telematics Hub',
-      category: 'Next-Gen Intelligent Telematics',
-      badge: 'COMING SOON • Q2 2025',
-      badgeColor: '#8b5cf6',
-      image: '/assets/products/mb-bus-black-box-t4-3d.png',
-      slug: 'mb-accessories',
-      specs: ['Govt. NavIC / IRNSS Satellite Receiver', 'Dual 4G M2M eSIM Cloud Sync', '8-Channel AI MDVR Architecture', 'Up to 2TB Shock-Isolated SSD Storage'],
-      desc: 'Next-generation intelligent vehicle surveillance gateway meeting IS 16833:2018 national fleet standards.'
-    },
-    {
-      id: 'upcoming-2',
-      title: 'MB Bike Black Box Smart Dual 4K',
-      category: 'Motorcycle & Delivery Fleets',
-      badge: 'NEXT-GEN HARDWARE',
-      badgeColor: '#ec4899',
-      image: '/assets/products/mb-bike-black-box-smart-3d.png',
-      slug: 'mb-bike-black-box-smart',
-      specs: ['Front & Rear Dual 4K UHD Lenses', 'IP67 Submersible Weather Seal', 'Ignition Auto-On Loop Start', 'Vibration Damped Motorcycle Mounts'],
-      desc: 'High-endurance optical recording engineered specifically for two-wheeler logistics and delivery motorbikes.'
-    },
-    {
-      id: 'upcoming-3',
-      title: 'MB Neural ADAS Vision Module v2',
-      category: 'Driver Monitoring & ADAS',
-      badge: 'ADVANCED AI VISION',
-      badgeColor: '#06b6d4',
-      image: '/assets/products/adas-cameras-3d.png',
-      slug: 'adas-cameras',
-      specs: ['Forward Collision Warning (FCW)', 'Lane Departure Drift Alert (LDW)', 'Millisecond Edge AI Processing', 'Direct Aviation Harness Interface'],
-      desc: 'High-precision computer vision neural model delivering real-time auditory warnings on unlit Indian national highways.'
-    }
-  ];
+  // 3. Upcoming Products (Sanity CMS flagged items with local fallback)
+  const upcomingProducts = buildShowcaseProducts(
+    products,
+    DEFAULT_UPCOMING_PRODUCTS,
+    'isUpcoming',
+    'UPCOMING TECH',
+    '#8b5cf6'
+  );
 
   const currentShowcaseList =
     activeShowcaseTab === 'trending'
@@ -180,222 +249,151 @@ export default function HomePage({ onOpenOrder }) {
       {/* =========================================================================
           SECTION 1: HERO SLIDING BANNERS WITH HIGH QUALITY BANNERS (FIGMA 4.1)
           ========================================================================= */}
-      <HeroSlider onOpenOrder={onOpenOrder} />
+      <HeroSlider onOpenOrder={onOpenOrder} sectionData={heroSliderSection} />
 
       {/* =========================================================================
           SECTION 2: ABOUT US (CORPORATE INTRODUCTION & SAFETY MISSION)
           ========================================================================= */}
-      <section className="section" style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
-        <div className="container">
-          <div className="about-narrative-grid">
-            <div>
-              <span className="section-eyebrow">ESTABLISHED 2019 • CORPORATE OVERVIEW</span>
-              <h2 className="section-title">
-                Pioneering Automotive Surveillance & Intelligent Telematics in India
-              </h2>
-              <p style={{ color: '#0f172a', fontSize: '1.0625rem', fontWeight: 600, lineHeight: 1.6, marginBottom: '16px' }}>
-                MB Automotives India (A Unit of MetroBasket) is a dedicated domestic manufacturer of commercial vehicle black boxes, AI-powered smart dashcams, and fleet telematics solutions operating since 2019.
-              </p>
-              <p style={{ color: '#475569', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '20px' }}>
-                Standard consumer dashcams frequently suffer swollen batteries, melted casing, corrupted memory cards, and disconnected power cables when subjected to prolonged 14-hour duty cycles on Indian highway buses and freight trucks.
-              </p>
-              <p style={{ color: '#475569', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '28px' }}>
-                We engineer our telematics hardware from the component level up: incorporating wide DC 9V–36V dynamic voltage clamping, dual supercapacitors rated to 75°C, threaded aviation metal couplings, and key-locked tamper-proof enclosures.
-              </p>
+      {!aboutSection.disabled && (
+        <section className="section" style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0' }}>
+          <div className="container">
+            <div className="about-narrative-grid">
+              <div>
+                <span className="section-eyebrow">{aboutSection.eyebrow}</span>
+                <h2 className="section-title">
+                  {aboutSection.heading}
+                </h2>
+                <p style={{ color: '#0f172a', fontSize: '1.0625rem', fontWeight: 600, lineHeight: 1.6, marginBottom: '16px' }}>
+                  {aboutSection.paragraph1}
+                </p>
+                <p style={{ color: '#475569', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '20px' }}>
+                  {aboutSection.paragraph2}
+                </p>
+                <p style={{ color: '#475569', fontSize: '0.9375rem', lineHeight: 1.65, marginBottom: '28px' }}>
+                  {aboutSection.paragraph3}
+                </p>
 
-              {/* 4 KPI Metrics */}
-              <div className="about-stats-grid" style={{ marginBottom: '28px' }}>
-                <div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-heading)' }} data-count="50000" data-suffix="+">
-                    50,000+
-                  </div>
-                  <div style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500 }}>Highway Hours Tested</div>
+                {/* 4 KPI Metrics */}
+                <div className="about-stats-grid" style={{ marginBottom: '28px' }}>
+                  {aboutSection.stats.map((stat, idx) => (
+                    <div key={`${stat.label}-${idx}`}>
+                      <div
+                        style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-heading)' }}
+                        {...(stat.dataCount ? { 'data-count': stat.dataCount } : {})}
+                        {...(stat.dataSuffix ? { 'data-suffix': stat.dataSuffix } : {})}
+                      >
+                        {stat.number}
+                      </div>
+                      <div style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500 }}>{stat.label}</div>
+                    </div>
+                  ))}
                 </div>
 
-                <div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-heading)' }} data-count="11570" data-suffix="+">
-                    11,570+
-                  </div>
-                  <div style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500 }}>Commercial Units Equipped</div>
-                </div>
-
-                <div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-heading)' }}>
-                    2019
-                  </div>
-                  <div style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500 }}>Operating Since</div>
-                </div>
-
-                <div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-heading)' }}>
-                    100%
-                  </div>
-                  <div style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500 }}>BIS & ISO 9001 Tested</div>
+                <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+                  <Link to="/about" className="btn btn-primary">
+                    <span>Read Full Company Profile</span>
+                    <ArrowRight size={16} />
+                  </Link>
+                  <Link to="/products" className="btn btn-secondary">
+                    <span>Explore Hardware Range</span>
+                  </Link>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                <Link to="/about" className="btn btn-primary">
-                  <span>Read Full Company Profile</span>
-                  <ArrowRight size={16} />
-                </Link>
-                <Link to="/products" className="btn btn-secondary">
-                  <span>Explore Hardware Range</span>
-                </Link>
-              </div>
-            </div>
+              {/* Right Image Stage */}
+              <div>
+                <div
+                  style={{
+                    borderRadius: '16px',
+                    overflow: 'hidden',
+                    boxShadow: 'var(--shadow-xl)',
+                    border: '1px solid #cbd5e1'
+                  }}
+                >
+                  <img
+                    src={aboutSection.image}
+                    alt={`${siteSettings.companyName || 'MB Automotives'} Manufacturing & Testing Facility`}
+                    loading="lazy"
+                    style={{ width: '100%', height: 'auto', display: 'block' }}
+                  />
+                </div>
 
-            {/* Right Image Stage */}
-            <div>
-              <div
-                style={{
-                  borderRadius: '16px',
-                  overflow: 'hidden',
-                  boxShadow: 'var(--shadow-xl)',
-                  border: '1px solid #cbd5e1'
-                }}
-              >
-                <img
-                  src="/assets/branding/about-hero-image.png"
-                  alt="MB Automotives Manufacturing & Testing Facility"
-                  loading="lazy"
-                  style={{ width: '100%', height: 'auto', display: 'block' }}
-                />
-              </div>
-
-              {/* Tagline Card */}
-              <div
-                style={{
-                  marginTop: '16px',
-                  backgroundColor: '#070a12',
-                  border: '1px solid #1e293b',
-                  borderRadius: '12px',
-                  padding: '20px 24px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px'
-                }}
-              >
-                <ShieldCheck size={28} color="#38bdf8" style={{ flexShrink: 0 }} />
-                <div>
-                  <span style={{ fontSize: '0.6875rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block' }}>
-                    CORPORATE CREED
-                  </span>
-                  <strong style={{ color: '#ffffff', fontSize: '1rem', letterSpacing: '-0.01em' }}>
-                    "Your Safety, Our Priority"
-                  </strong>
+                {/* Tagline Card */}
+                <div
+                  style={{
+                    marginTop: '16px',
+                    backgroundColor: '#070a12',
+                    border: '1px solid #1e293b',
+                    borderRadius: '12px',
+                    padding: '20px 24px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '14px'
+                  }}
+                >
+                  <ShieldCheck size={28} color="#38bdf8" style={{ flexShrink: 0 }} />
+                  <div>
+                    <span style={{ fontSize: '0.6875rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block' }}>
+                      CORPORATE CREED
+                    </span>
+                    <strong style={{ color: '#ffffff', fontSize: '1rem', letterSpacing: '-0.01em' }}>
+                      "{siteSettings.tagline || 'Your Safety, Our Priority'}"
+                    </strong>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 3: WHY CHOOSE US (KEY TECHNOLOGY & RESILIENCE HIGHLIGHTS)
           ========================================================================= */}
-      <section className="section section-subtle">
-        <div className="container">
-          <div className="section-header text-center">
-            <span className="section-eyebrow">AUTOMOTIVE ENDURANCE SPECIFICATIONS</span>
-            <h2 className="section-title">Why Fleet Operators Choose MB Automotives</h2>
-            <p className="section-subtitle" style={{ margin: '0 auto' }}>
-              Built from component-level up to survive the severe physical and electrical realities of Indian commercial road transport.
-            </p>
-          </div>
-
-          <div className="grid-3" style={{ gap: '24px' }}>
-            {/* Card 1 */}
-            <div className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <Zap size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                Dual Supercapacitors (Up to 75°C)
-              </h3>
-              <p style={{ fontSize: '0.84375rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
-                Completely replaces volatile lithium batteries. Supercapacitors endure extreme Indian summer windshield solar baking up to 75°C with zero fire hazard, zero battery swelling, and millions of duty cycles.
+      {!whyChooseUsSection.disabled && (
+        <section className="section section-subtle">
+          <div className="container">
+            <div className="section-header text-center">
+              <span className="section-eyebrow">{whyChooseUsSection.eyebrow}</span>
+              <h2 className="section-title">{whyChooseUsSection.heading}</h2>
+              <p className="section-subtitle" style={{ margin: '0 auto' }}>
+                {whyChooseUsSection.subtitle}
               </p>
             </div>
 
-            {/* Card 2 */}
-            <div className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <ShieldCheck size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                DC 9V–36V Dynamic Overvoltage Clamping
-              </h3>
-              <p style={{ fontSize: '0.84375rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
-                Built-in industrial transient suppression diodes clamp hazardous starter kickback spikes encountered during heavy 24V diesel alternator turnover, preventing electrical motherboard blowouts.
-              </p>
-            </div>
-
-            {/* Card 3 */}
-            <div className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <Activity size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                AI DMS & ADAS Computer Vision
-              </h3>
-              <p style={{ fontSize: '0.84375rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
-                On-device neural vision processing tracks eye closure, head-nod drowsiness, and smartphone distractions in pitch-dark cabins, triggering immediate high-decibel spoken voice warnings.
-              </p>
-            </div>
-
-            {/* Card 4 */}
-            <div className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <Cable size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                Threaded GX12 Aviation Metal Couplings
-              </h3>
-              <p style={{ fontSize: '0.84375rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
-                Screw-locking 4-pin metal connectors eliminate loose USB plugs and signal flickering caused by high-vibration rural transit roads, ensuring tamper-proof, locked video signals.
-              </p>
-            </div>
-
-            {/* Card 5 */}
-            <div className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <Lock size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                Key-Locked Anti-Tamper Enclosures
-              </h3>
-              <p style={{ fontSize: '0.84375rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
-                Physical key-locked doors cover the SD card bays, SIM card slots, and power harnesses, preventing unauthorized drivers or personnel from ejecting or deleting trip footage.
-              </p>
-            </div>
-
-            {/* Card 6 */}
-            <div className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                <Radio size={24} />
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                High-Speed Indian Server Telematics
-              </h3>
-              <p style={{ fontSize: '0.84375rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
-                4G cloud video playback, live dispatch streaming, and NavIC/IRNSS satellite positioning hosted securely on domestic high-speed Indian servers for strict data privacy and zero latency.
-              </p>
+            <div className="grid-3" style={{ gap: '24px' }}>
+              {whyChooseUsSection.features.map((feature, idx) => {
+                const IconComp = WHY_CHOOSE_ICON_MAP[feature.icon] || ShieldCheck;
+                return (
+                  <div key={`${feature.title}-${idx}`} className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '10px', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+                      <IconComp size={24} />
+                    </div>
+                    <h3 style={{ fontSize: '1.125rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
+                      {feature.title}
+                    </h3>
+                    <p style={{ fontSize: '0.84375rem', color: '#64748b', lineHeight: 1.6, margin: 0 }}>
+                      {feature.description}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 4: CUSTOMER REVIEWS & RATINGS SCROLLING SECTION (FIGMA 4.6)
           ========================================================================= */}
-      <section className="section" style={{ backgroundColor: '#ffffff', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
-        <div className="container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '32px', flexWrap: 'wrap', gap: '16px' }}>
-            <div>
-              <span className="section-eyebrow">VERIFIED COMMERCIAL FLEET EVALUATIONS</span>
-              <h2 className="section-title" style={{ margin: 0 }}>Customer Reviews & Ratings</h2>
-            </div>
+      {!reviewsSection.disabled && reviews.length > 0 && (
+        <section className="section" style={{ backgroundColor: '#ffffff', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
+          <div className="container">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '32px', flexWrap: 'wrap', gap: '16px' }}>
+              <div>
+                <span className="section-eyebrow">{reviewsSection.eyebrow}</span>
+                <h2 className="section-title" style={{ margin: 0 }}>{reviewsSection.heading}</h2>
+              </div>
 
             {/* Manual Navigation Controls */}
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -443,8 +441,12 @@ export default function HomePage({ onOpenOrder }) {
           </div>
 
           {/* Testimonial Cards Row */}
-          <div className="grid-2">
-            {[reviews[reviewIdx], reviews[(reviewIdx + 1) % reviews.length]].map((rev, idx) => (
+          {reviews.length > 0 && (
+            <div className="grid-2">
+              {(reviews.length > 1
+                ? [reviews[safeReviewIdx], reviews[(safeReviewIdx + 1) % reviews.length]]
+                : [reviews[0]]
+              ).map((rev, idx) => (
               <div
                 key={rev?.id || idx}
                 className="card"
@@ -490,23 +492,26 @@ export default function HomePage({ onOpenOrder }) {
                   </span>
                 </div>
               </div>
-            ))}
+              ))}
+            </div>
+          )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 5: PRODUCT CATEGORIES FEW BOXES (OPEN TO BROWSE ALL ITEMS)
           ========================================================================= */}
-      <section className="section" style={{ backgroundColor: '#ffffff' }}>
-        <div className="container">
-          <div className="section-header text-center">
-            <span className="section-eyebrow">COMMERCIAL HARDWARE CATALOGUE</span>
-            <h2 className="section-title">Explore Commercial Hardware Categories</h2>
-            <p className="section-subtitle" style={{ margin: '0 auto' }}>
-              Select a specialized vehicle category to browse all compatible dashcams, multi-channel MDVRs, sensors, and cables.
-            </p>
-          </div>
+      {!productCategoryGridSection.disabled && (
+        <section className="section" style={{ backgroundColor: '#ffffff' }}>
+          <div className="container">
+            <div className="section-header text-center">
+              <span className="section-eyebrow">{productCategoryGridSection.eyebrow}</span>
+              <h2 className="section-title">{productCategoryGridSection.heading}</h2>
+              <p className="section-subtitle" style={{ margin: '0 auto' }}>
+                {productCategoryGridSection.subtitle}
+              </p>
+            </div>
 
           <div
             style={{
@@ -654,21 +659,23 @@ export default function HomePage({ onOpenOrder }) {
                 </span>
               </div>
             </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 6: TRENDING NOW BOX WITH 3D IMAGES, NEW LAUNCH, UPCOMING PRODUCTS
           ========================================================================= */}
-      <section className="section" style={{ backgroundColor: '#070c18', color: '#ffffff' }}>
-        <div className="container">
-          <div className="section-header text-center">
-            <span className="section-eyebrow section-eyebrow-dark">FEATURED HARDWARE SPOTLIGHT</span>
-            <h2 className="section-title section-title-dark">Flagship Technology Showcase</h2>
-            <p className="section-subtitle section-subtitle-dark" style={{ margin: '0 auto 28px auto' }}>
-              Explore our top trending commercial hardware, newly launched systems, and upcoming intelligent telematics hubs.
-            </p>
+      {!productShowcaseSection.disabled && (
+        <section className="section" style={{ backgroundColor: '#070c18', color: '#ffffff' }}>
+          <div className="container">
+            <div className="section-header text-center">
+              <span className="section-eyebrow section-eyebrow-dark">{productShowcaseSection.eyebrow}</span>
+              <h2 className="section-title section-title-dark">{productShowcaseSection.heading}</h2>
+              <p className="section-subtitle section-subtitle-dark" style={{ margin: '0 auto 28px auto' }}>
+                {productShowcaseSection.subtitle}
+              </p>
 
             {/* 3-Tab Switcher */}
             <div className="tech-showcase-tabs-container">
@@ -756,32 +763,41 @@ export default function HomePage({ onOpenOrder }) {
                 </div>
               </div>
             ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 7: OUR CHANNEL PARTNERS (HORIZONTAL SCROLLING CAROUSEL)
           ========================================================================= */}
-      <PartnerLogoSlider />
+      {!channelPartnersSection.disabled && (
+        <PartnerLogoSlider heading={channelPartnersSection.heading} />
+      )}
 
       {/* =========================================================================
           SECTION 8: OUR CERTIFICATES (SEPARATE SCROLLING LOGO TICKER)
           ========================================================================= */}
-      <CertificateLogoSlider />
+      {!certificatesSection.disabled && (
+        <CertificateLogoSlider
+          eyebrow={certificatesSection.eyebrow}
+          heading={certificatesSection.heading}
+        />
+      )}
 
       {/* =========================================================================
           SECTION 9: VIDEO HIGHLIGHTS (ROAD DEMONSTRATION & IN-CABIN VAULT)
           ========================================================================= */}
-      <section id="video-showcase" className="section section-dark" style={{ borderTop: '1px solid #1e293b' }}>
-        <div className="container">
-          <div className="section-header text-center">
-            <span className="section-eyebrow section-eyebrow-dark">FIELD TESTING EVIDENCE</span>
-            <h2 className="section-title section-title-dark">Real-World Road Testing & Video Showcase</h2>
-            <p className="section-subtitle section-subtitle-dark" style={{ margin: '0 auto' }}>
-              Verified highway performance under monsoon rain, low light, and high vibration on heavy commercial transit routes.
-            </p>
-          </div>
+      {!videoGallerySection.disabled && (
+        <section id="video-showcase" className="section section-dark" style={{ borderTop: '1px solid #1e293b' }}>
+          <div className="container">
+            <div className="section-header text-center">
+              <span className="section-eyebrow section-eyebrow-dark">{videoGallerySection.eyebrow}</span>
+              <h2 className="section-title section-title-dark">{videoGallerySection.heading}</h2>
+              <p className="section-subtitle section-subtitle-dark" style={{ margin: '0 auto' }}>
+                {videoGallerySection.subtitle}
+              </p>
+            </div>
 
           <VideoShowcaseSlider />
 
@@ -818,7 +834,7 @@ export default function HomePage({ onOpenOrder }) {
                     </div>
                   </div>
                   <span style={{ position: 'absolute', top: '12px', left: '12px', backgroundColor: 'rgba(7,12,24,0.85)', color: '#38bdf8', padding: '4px 10px', borderRadius: '6px', fontSize: '0.6875rem', fontWeight: 800, letterSpacing: '0.04em' }}>
-                    VIDEO VAULT & STREAMS (8)
+                    VIDEO VAULT & STREAMS ({videos.length})
                   </span>
                 </div>
                 <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
@@ -829,7 +845,7 @@ export default function HomePage({ onOpenOrder }) {
                     Watch self-hosted field vault footage and external YouTube telematics streams, 4G cloud fleet tracking, and live AI driver monitoring prompts.
                   </p>
                   <Link to="/video-gallery" className="btn btn-primary btn-sm" style={{ width: '100%', justifyContent: 'center' }}>
-                    <span>Open Video Gallery (8)</span>
+                    <span>Open Video Gallery ({videos.length})</span>
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -900,68 +916,75 @@ export default function HomePage({ onOpenOrder }) {
               </div>
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: '36px' }}>
-              <Link to="/gallery" className="btn btn-secondary" style={{ backgroundColor: '#0f172d', color: '#38bdf8', borderColor: '#1e293b' }}>
-                <span>Explore Complete Media & Field Vault</span>
-                <ArrowRight size={16} />
-              </Link>
+              <div style={{ textAlign: 'center', marginTop: '36px' }}>
+                <Link to="/gallery" className="btn btn-secondary" style={{ backgroundColor: '#0f172d', color: '#38bdf8', borderColor: '#1e293b' }}>
+                  <span>Explore Complete Media & Field Vault</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 10: B2B FLEET PROCUREMENT CTA BANNER & QUICK QUOTE
           ========================================================================= */}
-      <section className="section" style={{ backgroundColor: '#ffffff', paddingBottom: '96px' }}>
-        <div className="container">
-          <div className="figma-cta-banner">
-            <div>
-              <span className="section-eyebrow section-eyebrow-dark">B2B FLEET PROCUREMENT</span>
-              <h2 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px', lineHeight: 1.15 }}>
-                Equip Your Fleet with Verified Automotive Vision
-              </h2>
-              <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.6, marginBottom: '28px', maxWidth: '580px' }}>
-                Connect directly with our engineering division for custom wiring harnesses, wholesale dealer pricing, and on-site depot installation support.
-              </p>
+      {!b2bCtaSection.disabled && (
+        <section className="section" style={{ backgroundColor: '#ffffff', paddingBottom: '96px' }}>
+          <div className="container">
+            <div className="figma-cta-banner">
+              <div>
+                <span className="section-eyebrow section-eyebrow-dark">{b2bCtaSection.eyebrow}</span>
+                <h2 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px', lineHeight: 1.15 }}>
+                  {b2bCtaSection.heading}
+                </h2>
+                <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.6, marginBottom: '28px', maxWidth: '580px' }}>
+                  {b2bCtaSection.subheading}
+                </p>
 
-              <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-                <a href="tel:+919360101871" className="btn btn-primary btn-lg">
-                  <Phone size={16} />
-                  <span>Call Fleet Sales: +91 93601 01871</span>
-                </a>
-                <a href="/assets/docs/MB-Catalogue.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline-white btn-lg">
-                  <FileText size={16} />
-                  <span>Download Catalogue (PDF)</span>
-                </a>
+                <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+                  <a href={formatTelHref(siteSettings.contact?.salesPhone)} className="btn btn-primary btn-lg">
+                    <Phone size={16} />
+                    <span>
+                      {b2bCtaSection.buttonText === 'Call Fleet Sales'
+                        ? `Call Fleet Sales: ${siteSettings.contact?.salesPhone || '+91 93601 01871'}`
+                        : b2bCtaSection.buttonText}
+                    </span>
+                  </a>
+                  <a href="/assets/docs/MB-Catalogue.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline-white btn-lg">
+                    <FileText size={16} />
+                    <span>{b2bCtaSection.secondaryButtonText}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Quick Consultation Form Box */}
+              <div className="figma-cta-form-box">
+                <h4 style={{ fontSize: '1.0625rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
+                  Request Fleet Quotation
+                </h4>
+                <p style={{ fontSize: '0.8125rem', color: '#64748b', marginBottom: '16px' }}>
+                  Receive customized corporate quotation within 24 hours.
+                </p>
+
+                <form onSubmit={(e) => { e.preventDefault(); e.target.reset(); if (onOpenOrder) onOpenOrder(); }} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <input type="text" aria-label="Your Name or Company" placeholder="Your Name / Company" required className="input-field" style={{ height: '38px', fontSize: '0.8125rem' }} />
+                  <input type="tel" aria-label="Mobile Phone Number" placeholder="Mobile Phone Number" required className="input-field" style={{ height: '38px', fontSize: '0.8125rem' }} />
+                  <select aria-label="Fleet Size" className="input-field" style={{ height: '38px', fontSize: '0.8125rem' }}>
+                    <option>Fleet Size: 1 – 10 Vehicles</option>
+                    <option>Fleet Size: 11 – 50 Vehicles</option>
+                    <option>Fleet Size: 50+ Enterprise Vehicles</option>
+                  </select>
+                  <button type="submit" className="btn btn-primary" style={{ width: '100%', height: '40px', fontWeight: 700 }}>
+                    Get Official Quotation
+                  </button>
+                </form>
               </div>
             </div>
-
-            {/* Quick Consultation Form Box */}
-            <div className="figma-cta-form-box">
-              <h4 style={{ fontSize: '1.0625rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
-                Request Fleet Quotation
-              </h4>
-              <p style={{ fontSize: '0.8125rem', color: '#64748b', marginBottom: '16px' }}>
-                Receive customized corporate quotation within 24 hours.
-              </p>
-
-              <form onSubmit={(e) => { e.preventDefault(); if (onOpenOrder) onOpenOrder(); }} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <input type="text" placeholder="Your Name / Company" required className="input-field" style={{ height: '38px', fontSize: '0.8125rem' }} />
-                <input type="tel" placeholder="Mobile Phone Number" required className="input-field" style={{ height: '38px', fontSize: '0.8125rem' }} />
-                <select className="input-field" style={{ height: '38px', fontSize: '0.8125rem' }}>
-                  <option>Fleet Size: 1 – 10 Vehicles</option>
-                  <option>Fleet Size: 11 – 50 Vehicles</option>
-                  <option>Fleet Size: 50+ Enterprise Vehicles</option>
-                </select>
-                <button type="submit" className="btn btn-primary" style={{ width: '100%', height: '40px', fontWeight: 700 }}>
-                  Get Official Quotation
-                </button>
-              </form>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

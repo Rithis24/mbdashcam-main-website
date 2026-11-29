@@ -2,25 +2,23 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Search, Filter, ShoppingBag, ArrowRight, Download, FileText, Check, ShieldCheck, Zap } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import productsData from '../data/products.json';
+import { useCatalogData } from '../cms/catalogService';
 
 export default function ProductsPage({ onOpenOrder }) {
   const { categorySlug } = useParams();
+  const { products, categories } = useCatalogData();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(categorySlug || 'all');
   const [selectedVoltage, setSelectedVoltage] = useState('all');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const categoryFilters = [
-    { id: 'all', label: 'All Products (26)' },
-    { id: 'bus', label: 'Bus & Commercial Dashcams', query: 'bus' },
-    { id: 'car', label: 'Car & Light Vehicle Dashcams', query: 'car' },
-    { id: 'bike', label: 'Motorcycle Dashcams', query: 'motorcycle' },
-    { id: 'dms-adas', label: 'Driver Monitoring & ADAS', query: 'driver monitoring' },
-    { id: 'sensors', label: 'Vehicle Sensors & Radar', query: 'sensors' },
-    { id: 'storage', label: 'Memory & Storage', query: 'memory' },
-    { id: 'accessories', label: 'Accessories & Spares', query: 'accessories' }
-  ];
+  const categoryFilters = useMemo(() => {
+    return categories.map((cat) =>
+      cat.id === 'all'
+        ? { ...cat, label: `All Products (${products.length})` }
+        : cat
+    );
+  }, [categories, products.length]);
 
   useEffect(() => {
     if (categorySlug) {
@@ -29,31 +27,35 @@ export default function ProductsPage({ onOpenOrder }) {
   }, [categorySlug]);
 
   const filteredProducts = useMemo(() => {
-    return productsData.filter((product) => {
+    return products.filter((product) => {
       const title = (product.title || product.name || '').toLowerCase();
       const desc = (product.shortDescription || product.fullDescription || '').toLowerCase();
       const cat = (product.category || '').toLowerCase();
+      const catSlug = (product.categorySlug || '').toLowerCase();
       const query = searchQuery.toLowerCase();
 
       const matchesSearch = !searchQuery || title.includes(query) || desc.includes(query) || cat.includes(query);
 
       let matchesCategory = true;
       if (selectedCategory && selectedCategory !== 'all') {
-        const filterObj = categoryFilters.find((f) => f.id === selectedCategory);
-        if (filterObj && filterObj.query) {
-          matchesCategory =
-            cat.includes(filterObj.query.toLowerCase()) ||
-            title.includes(filterObj.query.toLowerCase()) ||
-            (selectedCategory === 'dms-adas' && (cat.includes('adas') || cat.includes('dms'))) ||
-            (selectedCategory === 'bus' && cat.includes('bus')) ||
-            (selectedCategory === 'car' && cat.includes('car')) ||
-            (selectedCategory === 'bike' && (cat.includes('bike') || cat.includes('motorcycle')));
-        }
+        const selectedKey = String(selectedCategory).toLowerCase();
+        const filterObj = categoryFilters.find((f) => String(f.id).toLowerCase() === selectedKey);
+        const filterQuery = (filterObj?.query || '').toLowerCase();
+        const filterLabel = (filterObj?.label || '').toLowerCase();
+
+        matchesCategory =
+          catSlug === selectedKey ||
+          (filterLabel && cat === filterLabel) ||
+          (filterQuery && (cat.includes(filterQuery) || title.includes(filterQuery))) ||
+          (selectedKey === 'dms-adas' && (cat.includes('adas') || cat.includes('dms'))) ||
+          (selectedKey === 'bus' && cat.includes('bus')) ||
+          (selectedKey === 'car' && cat.includes('car')) ||
+          (selectedKey === 'bike' && (cat.includes('bike') || cat.includes('motorcycle')));
       }
 
       return matchesSearch && matchesCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [products, categoryFilters, searchQuery, selectedCategory]);
 
   return (
     <div className="products-page">
@@ -269,9 +271,9 @@ export default function ProductsPage({ onOpenOrder }) {
                 <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '12px' }}>
                   Direct pricing quote for transport operators.
                 </p>
-                <form onSubmit={(e) => { e.preventDefault(); if (onOpenOrder) onOpenOrder(); }} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <input type="text" placeholder="Contact Name" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
-                  <input type="tel" placeholder="Phone Number" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
+                <form onSubmit={(e) => { e.preventDefault(); e.target.reset(); if (onOpenOrder) onOpenOrder(); }} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <input type="text" aria-label="Contact Name" placeholder="Contact Name" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
+                  <input type="tel" aria-label="Phone Number" placeholder="Phone Number" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
                   <button type="submit" className="btn btn-primary" style={{ width: '100%', height: '38px', fontWeight: 700, fontSize: '0.8125rem' }}>
                     Request Fleet Pricing
                   </button>
