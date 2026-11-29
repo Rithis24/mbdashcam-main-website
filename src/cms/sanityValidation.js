@@ -20,20 +20,34 @@ export function isValidSanityProjectId(projectId) {
  * Resolves and validates Sanity environment configuration consistently
  * for both Sanity Studio and the frontend Sanity client.
  */
-export function getSanityEnvConfig(env = typeof import.meta !== 'undefined' ? import.meta.env : undefined) {
-  const rawProjectId =
-    typeof env?.VITE_SANITY_PROJECT_ID === 'string'
-      ? env.VITE_SANITY_PROJECT_ID.trim()
+export function getSanityEnvConfig(env) {
+  const hasExplicitEnv = env !== undefined;
+  const rawProjectId = hasExplicitEnv
+    ? env?.VITE_SANITY_PROJECT_ID
+    : typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_SANITY_PROJECT_ID
       : '';
-  const isConfigured = isValidSanityProjectId(rawProjectId);
+  const rawDataset = hasExplicitEnv
+    ? env?.VITE_SANITY_DATASET
+    : typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_SANITY_DATASET
+      : '';
+  const rawApiVersion = hasExplicitEnv
+    ? env?.VITE_SANITY_API_VERSION
+    : typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_SANITY_API_VERSION
+      : '';
+
+  const projectId = typeof rawProjectId === 'string' ? rawProjectId.trim() : '';
+  const isConfigured = isValidSanityProjectId(projectId);
 
   return {
-    projectId: isConfigured ? rawProjectId : '',
+    projectId: isConfigured ? projectId : '',
     dataset:
-      (typeof env?.VITE_SANITY_DATASET === 'string' && env.VITE_SANITY_DATASET.trim()) ||
+      (typeof rawDataset === 'string' && rawDataset.trim()) ||
       'production',
     apiVersion:
-      (typeof env?.VITE_SANITY_API_VERSION === 'string' && env.VITE_SANITY_API_VERSION.trim()) ||
+      (typeof rawApiVersion === 'string' && rawApiVersion.trim()) ||
       '2024-03-01',
     isConfigured
   };
