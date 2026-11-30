@@ -83,8 +83,41 @@ export const reviewsSection = defineType({
   type: 'object',
   fields: [
     defineField({ name: 'disabled', title: 'Hide Section', type: 'boolean', initialValue: false }),
-    defineField({ name: 'eyebrow', title: 'Eyebrow', type: 'string', initialValue: 'CUSTOMER TESTIMONIALS' }),
-    defineField({ name: 'heading', title: 'Section Title', type: 'string', initialValue: 'Trusted by Commercial Fleet Operators Across India' })
+    defineField({ name: 'eyebrow', title: 'Eyebrow', type: 'string', initialValue: 'VERIFIED COMMERCIAL FLEET EVALUATIONS' }),
+    defineField({ name: 'heading', title: 'Section Heading', type: 'string', initialValue: 'Customer Reviews & Ratings' }),
+    defineField({ name: 'subtitle', title: 'Section Subtitle', type: 'text', rows: 2 }),
+    defineField({
+      name: 'autoplay',
+      title: 'Enable Automatic Sliding',
+      type: 'boolean',
+      initialValue: true
+    }),
+    defineField({
+      name: 'autoplayInterval',
+      title: 'Automatic Slide Interval (Seconds)',
+      type: 'number',
+      description: 'Seconds between automatic slide transitions (2–30 seconds).',
+      initialValue: 5,
+      validation: (Rule) => Rule.min(2).max(30)
+    }),
+    defineField({
+      name: 'pauseOnHover',
+      title: 'Pause Automatic Sliding on Hover',
+      type: 'boolean',
+      initialValue: true
+    }),
+    defineField({
+      name: 'showArrows',
+      title: 'Show Navigation Arrows',
+      type: 'boolean',
+      initialValue: true
+    }),
+    defineField({
+      name: 'showDots',
+      title: 'Show Pagination Dots',
+      type: 'boolean',
+      initialValue: true
+    })
   ]
 });
 

@@ -62,17 +62,21 @@ export const PREVIEW_QUERIES = {
     }
   `,
   testimonials: `
-    *[_type == "testimonial"] | order(_createdAt desc) {
+    *[_type == "testimonial" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
       _id,
       name,
       role,
       company,
       location,
+      customerImage,
       rating,
+      category,
       product,
       vehiclesEquipped,
       content,
-      verified
+      verified,
+      published,
+      sortOrder
     }
   `,
   channelPartners: `

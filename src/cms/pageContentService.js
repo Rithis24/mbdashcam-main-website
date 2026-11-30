@@ -137,7 +137,13 @@ export const DEFAULT_HOME_SECTIONS = {
   reviewsSection: {
     disabled: false,
     eyebrow: 'VERIFIED COMMERCIAL FLEET EVALUATIONS',
-    heading: 'Customer Reviews & Ratings'
+    heading: 'Customer Reviews & Ratings',
+    subtitle: '',
+    autoplay: true,
+    autoplayInterval: 5,
+    pauseOnHover: true,
+    showArrows: true,
+    showDots: true
   },
   productCategoryGridSection: {
     disabled: false,
@@ -346,6 +352,34 @@ export function normalizeWhyChooseUsSection(
   };
 }
 
+export function normalizeReviewsSection(cmsSection, fallbackSection = DEFAULT_HOME_SECTIONS.reviewsSection) {
+  if (!cmsSection || typeof cmsSection !== 'object') {
+    return fallbackSection;
+  }
+
+  const parsedInterval = Number(cmsSection.autoplayInterval);
+  const autoplayInterval =
+    Number.isFinite(parsedInterval) && parsedInterval > 0
+      ? Math.min(30, Math.max(2, Math.round(parsedInterval)))
+      : fallbackSection.autoplayInterval || 5;
+
+  return {
+    ...fallbackSection,
+    disabled: cmsSection.disabled === true,
+    eyebrow: pickText(cmsSection.eyebrow, fallbackSection.eyebrow),
+    heading: pickText(cmsSection.heading, fallbackSection.heading),
+    subtitle: pickText(cmsSection.subtitle, fallbackSection.subtitle || ''),
+    autoplay: typeof cmsSection.autoplay === 'boolean' ? cmsSection.autoplay : fallbackSection.autoplay !== false,
+    autoplayInterval,
+    pauseOnHover:
+      typeof cmsSection.pauseOnHover === 'boolean' ? cmsSection.pauseOnHover : fallbackSection.pauseOnHover !== false,
+    showArrows:
+      typeof cmsSection.showArrows === 'boolean' ? cmsSection.showArrows : fallbackSection.showArrows !== false,
+    showDots:
+      typeof cmsSection.showDots === 'boolean' ? cmsSection.showDots : fallbackSection.showDots !== false
+  };
+}
+
 function normalizeBasicSection(cmsSection, fallbackSection) {
   if (!cmsSection || typeof cmsSection !== 'object') {
     return fallbackSection;
@@ -397,7 +431,7 @@ export function normalizeHomePageContent(pageDoc, fallbackSections = DEFAULT_HOM
     heroSliderSection: normalizeHeroSliderSection(byType.get('heroSliderSection'), fallbackSections.heroSliderSection),
     aboutSection: normalizeAboutSection(byType.get('aboutSection'), fallbackSections.aboutSection),
     whyChooseUsSection: normalizeWhyChooseUsSection(byType.get('whyChooseUsSection'), fallbackSections.whyChooseUsSection),
-    reviewsSection: normalizeBasicSection(byType.get('reviewsSection'), fallbackSections.reviewsSection),
+    reviewsSection: normalizeReviewsSection(byType.get('reviewsSection'), fallbackSections.reviewsSection),
     productCategoryGridSection: normalizeBasicSection(
       byType.get('productCategoryGridSection'),
       fallbackSections.productCategoryGridSection

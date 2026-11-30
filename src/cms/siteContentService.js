@@ -67,17 +67,21 @@ export const SITE_SETTINGS_QUERY = `
 `;
 
 export const TESTIMONIALS_QUERY = `
-  *[_type == "testimonial"] | order(_createdAt desc) {
+  *[_type == "testimonial" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
     _id,
     name,
     role,
     company,
     location,
+    customerImage,
     rating,
+    category,
     product,
     vehiclesEquipped,
     content,
-    verified
+    verified,
+    published,
+    sortOrder
   }
 `;
 
@@ -301,12 +305,17 @@ export function normalizeSiteSettings(doc, fallback = siteConfig) {
  */
 export function normalizeSanityTestimonial(doc) {
   if (!doc || typeof doc !== 'object') return null;
+  if (doc.published === false) return null;
   const name = typeof doc.name === 'string' ? doc.name.trim() : '';
   const content = typeof doc.content === 'string' ? doc.content.trim() : '';
   if (!name || !content) return null;
 
   const rawRating = typeof doc.rating === 'number' ? doc.rating : 5;
   const rating = Math.min(5, Math.max(1, Math.round(rawRating)));
+  const customerImage = urlForImage(doc.customerImage) || '';
+  const customerImageAlt =
+    (typeof doc.customerImage?.alt === 'string' && doc.customerImage.alt.trim()) ||
+    name;
 
   return {
     id: doc._id || `${name}-${doc.company || ''}`,
@@ -314,12 +323,16 @@ export function normalizeSanityTestimonial(doc) {
     role: (doc.role || '').trim(),
     company: (doc.company || '').trim(),
     location: (doc.location || '').trim(),
+    customerImage,
+    customerImageAlt,
     rating,
     product: (doc.product || '').trim(),
     vehiclesEquipped: (doc.vehiclesEquipped || '').trim(),
-    category: (doc.product || doc.vehiclesEquipped || 'Verified Client').trim(),
+    category: (doc.category || doc.product || doc.vehiclesEquipped || '').trim(),
     content,
     verified: doc.verified !== false,
+    published: true,
+    sortOrder: typeof doc.sortOrder === 'number' && !Number.isNaN(doc.sortOrder) ? doc.sortOrder : 9999,
     _source: 'sanity'
   };
 }
@@ -336,29 +349,32 @@ export function mergeTestimonials(cmsItems = [], fallbackList = siteConfig.testi
   const localByKey = new Map(localList.map((item) => [makeKey(item), item]));
   const matchedKeys = new Set();
 
-  const mergedRemote = remoteList.map((cmsItem) => {
-    const key = makeKey(cmsItem);
-    const localMatch = localByKey.get(key);
-    if (!localMatch) return cmsItem;
-    matchedKeys.add(key);
-    if (strictCms) {
-      return cmsItem;
-    }
-    return {
-      ...localMatch,
-      ...cmsItem,
-      role: cmsItem.role || localMatch.role || '',
-      location: cmsItem.location || localMatch.location || '',
-      product: cmsItem.product || localMatch.product || '',
-      vehiclesEquipped: cmsItem.vehiclesEquipped || localMatch.vehiclesEquipped || '',
-      category:
-        cmsItem.product ||
-        cmsItem.vehiclesEquipped ||
-        localMatch.product ||
-        localMatch.vehiclesEquipped ||
-        'Verified Client'
-    };
-  });
+  const mergedRemote = remoteList
+    .map((cmsItem) => {
+      const key = makeKey(cmsItem);
+      const localMatch = localByKey.get(key);
+      if (!localMatch) return cmsItem;
+      matchedKeys.add(key);
+      if (strictCms) {
+        return cmsItem;
+      }
+      return {
+        ...localMatch,
+        ...cmsItem,
+        role: cmsItem.role || localMatch.role || '',
+        location: cmsItem.location || localMatch.location || '',
+        product: cmsItem.product || localMatch.product || '',
+        vehiclesEquipped: cmsItem.vehiclesEquipped || localMatch.vehiclesEquipped || '',
+        category:
+          cmsItem.category ||
+          cmsItem.product ||
+          cmsItem.vehiclesEquipped ||
+          localMatch.product ||
+          localMatch.vehiclesEquipped ||
+          'Verified Client'
+      };
+    })
+    .sort((a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999));
 
   if (strictCms) return mergedRemote;
 

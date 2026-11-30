@@ -26,9 +26,6 @@ import {
   Moon,
   ChevronDown,
   PlayCircle,
-  Star,
-  ChevronLeft,
-  ChevronRight,
   Sparkles,
   ExternalLink,
   HardDrive,
@@ -36,6 +33,7 @@ import {
 } from 'lucide-react';
 import HeroSlider from '../components/HeroSlider';
 import HomepageQuickLinks from '../components/HomepageQuickLinks';
+import TestimonialsCarousel from '../components/TestimonialsCarousel';
 import PartnerLogoSlider from '../components/PartnerLogoSlider';
 import CertificateLogoSlider from '../components/CertificateLogoSlider';
 import VideoShowcaseSlider from '../components/VideoShowcaseSlider';
@@ -196,20 +194,7 @@ export default function HomePage({ onOpenOrder }) {
   // Tabs for: "Trending Now Box with 3D Images, New Launch the same, Upcoming Products also Same"
   const [activeShowcaseTab, setActiveShowcaseTab] = useState('trending'); // 'trending' | 'new-launch' | 'upcoming'
 
-  // Reviews carousel state
-  const [reviewIdx, setReviewIdx] = useState(0);
   const reviews = testimonials || [];
-  const safeReviewIdx = reviews.length > 0 ? reviewIdx % reviews.length : 0;
-
-  const handlePrevReview = () => {
-    if (reviews.length === 0) return;
-    setReviewIdx((prev) => (prev === 0 ? reviews.length - 1 : prev - 1));
-  };
-
-  const handleNextReview = () => {
-    if (reviews.length === 0) return;
-    setReviewIdx((prev) => (prev + 1) % reviews.length);
-  };
 
   // 1. Trending Now Products (Sanity CMS flagged items with local fallback)
   const trendingProducts = buildShowcaseProducts(
@@ -390,118 +375,7 @@ export default function HomePage({ onOpenOrder }) {
       {/* =========================================================================
           SECTION 4: CUSTOMER REVIEWS & RATINGS SCROLLING SECTION (FIGMA 4.6)
           ========================================================================= */}
-      {!reviewsSection.disabled && reviews.length > 0 && (
-        <section className="section" style={{ backgroundColor: '#ffffff', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
-          <div className="container">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '32px', flexWrap: 'wrap', gap: '16px' }}>
-              <div>
-                <span className="section-eyebrow">{reviewsSection.eyebrow}</span>
-                <h2 className="section-title" style={{ margin: 0 }}>{reviewsSection.heading}</h2>
-              </div>
-
-            {/* Manual Navigation Controls */}
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={handlePrevReview}
-                aria-label="Previous review"
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '50%',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  color: '#0f172a',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={handleNextReview}
-                aria-label="Next review"
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '50%',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  color: '#0f172a',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-          </div>
-
-          {/* Testimonial Cards Row */}
-          {reviews.length > 0 && (
-            <div className="grid-2">
-              {(reviews.length > 1
-                ? [reviews[safeReviewIdx], reviews[(safeReviewIdx + 1) % reviews.length]]
-                : [reviews[0]]
-              ).map((rev, idx) => (
-              <div
-                key={rev?.id || idx}
-                className="card"
-                style={{
-                  padding: '28px',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '16px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between'
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ display: 'flex', gap: '4px', color: '#f59e0b' }}>
-                      {[...Array(rev?.rating || 5)].map((_, i) => (
-                        <Star key={i} size={16} fill="#f59e0b" />
-                      ))}
-                    </div>
-                    <span className="badge badge-emerald" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                      <CheckCircle size={12} />
-                      <span>{rev?.vehiclesEquipped || 'Verified Fleet Deployment'}</span>
-                    </span>
-                  </div>
-
-                  <p style={{ fontSize: '0.9375rem', color: '#334155', lineHeight: 1.65, fontStyle: 'italic', marginBottom: '20px' }}>
-                    "{rev?.content}"
-                  </p>
-                </div>
-
-                <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <strong style={{ fontSize: '0.9375rem', color: '#0f172a', display: 'block' }}>
-                      {rev?.name}
-                    </strong>
-                    <span style={{ fontSize: '0.78125rem', color: '#64748b' }}>
-                      {rev?.role} • {rev?.company}
-                    </span>
-                  </div>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontFamily: 'var(--font-mono)' }}>
-                    {rev?.location}
-                  </span>
-                </div>
-              </div>
-              ))}
-            </div>
-          )}
-          </div>
-        </section>
-      )}
+      <TestimonialsCarousel sectionData={reviewsSection} testimonials={reviews} />
 
       {/* =========================================================================
           SECTION 5: PRODUCT CATEGORIES FEW BOXES (OPEN TO BROWSE ALL ITEMS)
