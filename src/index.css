@@ -3225,4 +3225,87 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* ==========================================================================
+   HOMEPAGE QUICK ACTION LINKS BAR (DIRECTLY BELOW HEADER ON HOMEPAGE ONLY)
+   ========================================================================== */
+
+.homepage-quick-links-bar {
+  background: linear-gradient(180deg, #070d1b 0%, #091224 100%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  padding: 12px 0;
+}
+
+.homepage-quick-links-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.homepage-quick-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border-radius: 9px;
+  font-family: var(--font-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.homepage-quick-link-btn--primary {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+}
+
+.homepage-quick-link-btn--primary:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+  color: #ffffff;
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.38);
+}
+
+.homepage-quick-link-btn--secondary {
+  background-color: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  border: 1px solid #334155;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.homepage-quick-link-btn--secondary:hover {
+  background-color: #0f172a;
+  color: #38bdf8;
+  border-color: #0284c7;
+  transform: translateY(-1px);
+}
+
+.homepage-quick-link-ext {
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+@media (max-width: 540px) {
+  .homepage-quick-links-bar {
+    padding: 12px 0;
+  }
+  .homepage-quick-links-inner {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .homepage-quick-link-btn {
+    width: 100%;
+  }
+}
+
+
 

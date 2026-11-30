@@ -35,6 +35,7 @@ import {
   Wrench
 } from 'lucide-react';
 import HeroSlider from '../components/HeroSlider';
+import HomepageQuickLinks from '../components/HomepageQuickLinks';
 import PartnerLogoSlider from '../components/PartnerLogoSlider';
 import CertificateLogoSlider from '../components/CertificateLogoSlider';
 import VideoShowcaseSlider from '../components/VideoShowcaseSlider';
@@ -246,6 +247,9 @@ export default function HomePage({ onOpenOrder }) {
 
   return (
     <div className="home-page">
+      {/* CMS-managed Homepage Quick Links immediately below Header (Homepage Only) */}
+      <HomepageQuickLinks />
+
       {/* =========================================================================
           SECTION 1: HERO SLIDING BANNERS WITH HIGH QUALITY BANNERS (FIGMA 4.1)
           ========================================================================= */}

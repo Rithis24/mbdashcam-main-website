@@ -57,6 +57,7 @@ export const PREVIEW_QUERIES = {
       logoIcon,
       contact,
       headquarters,
+      homepageQuickLinks,
       seoDefaults
     }
   `,

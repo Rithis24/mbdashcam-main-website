@@ -61,6 +61,7 @@ export const SITE_SETTINGS_QUERY = `
     logoIcon,
     contact,
     headquarters,
+    homepageQuickLinks,
     seoDefaults
   }
 `;
@@ -146,13 +147,85 @@ export function formatLocationAddress(loc, { includeCountry = true, includeDistr
   return parts.join(', ');
 }
 
+const HOMEPAGE_QUICK_LINK_DEFS = [
+  { key: 'liveWebView', id: 'live-web-view', defaultLabel: 'Live Web View', defaultSortOrder: 1, variant: 'primary' },
+  { key: 'mobileApp', id: 'mobile-app', defaultLabel: 'Mobile App', defaultSortOrder: 2, variant: 'secondary' }
+];
+
+/**
+ * Validates and sanitizes a destination URL for CMS-managed quick action buttons.
+ * Returns empty string if missing, dangerous, or malformed so invalid links never render.
+ */
+export function sanitizeQuickLinkUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed === '#') return '';
+
+  if (trimmed.startsWith('/')) {
+    return trimmed.startsWith('//') ? '' : trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname)) {
+      return parsed.toString();
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Normalizes the `homepageQuickLinks` object from Sanity `siteSettings` into an ordered
+ * list of active, validated quick-action buttons.
+ */
+export function normalizeHomepageQuickLinks(rawQuickLinks) {
+  if (!rawQuickLinks || typeof rawQuickLinks !== 'object') {
+    return [];
+  }
+
+  return HOMEPAGE_QUICK_LINK_DEFS
+    .map((def) => {
+      const entry = rawQuickLinks[def.key];
+      if (!entry || typeof entry !== 'object') return null;
+      if (entry.enabled === false) return null;
+
+      const validUrl = sanitizeQuickLinkUrl(entry.url);
+      if (!validUrl) return null;
+
+      const label = pickNonEmpty(entry.label, def.defaultLabel);
+      const sortOrder =
+        typeof entry.sortOrder === 'number' && !Number.isNaN(entry.sortOrder)
+          ? entry.sortOrder
+          : def.defaultSortOrder;
+
+      return {
+        id: def.id,
+        key: def.key,
+        label,
+        url: validUrl,
+        enabled: true,
+        openInNewTab: entry.openInNewTab !== false,
+        isExternal: /^https?:\/\//i.test(validUrl),
+        sortOrder,
+        variant: def.variant
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
 /**
  * Normalizes Sanity `siteSettings` into the `siteConfig` structure while
  * preserving all verified defaults (including the Chennai regional location).
  */
 export function normalizeSiteSettings(doc, fallback = siteConfig) {
   if (!doc || typeof doc !== 'object') {
-    return fallback;
+    return {
+      ...fallback,
+      homepageQuickLinks: []
+    };
   }
 
   const cmsContact = doc.contact && typeof doc.contact === 'object' ? doc.contact : {};
@@ -205,6 +278,7 @@ export function normalizeSiteSettings(doc, fallback = siteConfig) {
     operatingSince: pickNonEmpty(doc.operatingSince, fallback.operatingSince),
     contact,
     locations: [mergedHq, ...regionalLocations],
+    homepageQuickLinks: normalizeHomepageQuickLinks(doc.homepageQuickLinks),
     branding: {
       ...fallback.branding,
       logo: customLogo || fallback.branding.logo,
