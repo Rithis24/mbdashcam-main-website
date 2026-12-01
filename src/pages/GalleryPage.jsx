@@ -17,13 +17,18 @@ import {
   Maximize2,
   X
 } from 'lucide-react';
+import SeoManager from '../components/SeoManager';
 import { useMediaSupportContent } from '../cms/mediaSupportService';
 import { useGalleryContent } from '../cms/galleryService';
+import { usePageContent } from '../cms/pageContentService';
+import { useSiteContent } from '../cms/siteContentService';
 
 export default function GalleryPage({ onOpenOrder }) {
   const { galleryType } = useParams();
   const { galleryPlaylist: playlist } = useMediaSupportContent();
   const { photos: deploymentPhotos, events: industryEvents } = useGalleryContent();
+  const { banner, seo } = usePageContent(['gallery', '/gallery']);
+  const { siteSettings } = useSiteContent();
 
   // Tab State: 'all' | 'videos' | 'photos' | 'events' | 'benchmarks'
   const [activeTab, setActiveTab] = useState('all');
@@ -44,6 +49,11 @@ export default function GalleryPage({ onOpenOrder }) {
 
   return (
     <div className="gallery-page">
+      <SeoManager
+        seo={seo}
+        title={`Field & Media Vault — ${siteSettings.companyName || 'MB Automotives India'}`}
+        description={banner?.subtitle || ''}
+      />
       {/* Page Hero Banner */}
       <section
         style={{
@@ -54,12 +64,15 @@ export default function GalleryPage({ onOpenOrder }) {
         }}
       >
         <div className="container">
-          <div className="section-eyebrow section-eyebrow-dark">FIELD EVIDENCE & MEDIA VAULT</div>
+          <div className="section-eyebrow section-eyebrow-dark">
+            {banner?.eyebrow || 'FIELD EVIDENCE & MEDIA VAULT'}
+          </div>
           <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px', lineHeight: 1.2 }}>
-            Field Engineering, Installations & Video Vault
+            {banner?.heading || 'Field Engineering, Installations & Video Vault'}
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '760px', lineHeight: 1.6, marginBottom: '24px' }}>
-            Unedited highway road footage, high-vibration commercial test clips, factory installation records, and depot assembly documentation captured across Indian commercial fleets.
+            {banner?.subtitle ||
+              'Unedited highway road footage, high-vibration commercial test clips, factory installation records, and depot assembly documentation captured across Indian commercial fleets.'}
           </p>
 
           {/* Navigation Filter Tabs */}

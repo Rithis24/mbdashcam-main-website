@@ -18,9 +18,12 @@ export default defineType({
       options: {
         list: [
           { title: 'Commercial Dashcams & MDVR', value: 'hardware' },
+          { title: 'Power & Thermal Tolerance', value: 'power' },
+          { title: 'AI DMS & ADAS', value: 'dms-adas' },
+          { title: 'Storage & Loop Writes', value: 'storage' },
           { title: 'Fleet Telematics & 4G CMS', value: 'telematics' },
           { title: 'Depot Installation & Wiring', value: 'installation' },
-          { title: 'Warranty & Replacement Policy', value: 'warranty' }
+          { title: 'Warranty & Service Policy', value: 'warranty' }
         ]
       },
       initialValue: 'hardware'
@@ -31,6 +34,12 @@ export default defineType({
       type: 'text',
       rows: 4,
       validation: (Rule) => Rule.required()
+    }),
+    defineField({
+      name: 'published',
+      title: 'Published on Website',
+      type: 'boolean',
+      initialValue: true
     }),
     defineField({
       name: 'sortOrder',
@@ -49,7 +58,15 @@ export default defineType({
   preview: {
     select: {
       title: 'question',
-      subtitle: 'category'
+      subtitle: 'category',
+      published: 'published'
+    },
+    prepare({ title, subtitle, published }) {
+      const status = published === false ? 'Hidden' : 'Published';
+      return {
+        title: title || 'FAQ',
+        subtitle: `${subtitle || 'hardware'} • ${status}`
+      };
     }
   }
 });

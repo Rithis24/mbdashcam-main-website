@@ -11,15 +11,25 @@ import {
   Award,
   Users
 } from 'lucide-react';
+import SeoManager from '../components/SeoManager';
 import { useGalleryContent } from '../cms/galleryService';
+import { usePageContent } from '../cms/pageContentService';
+import { useSiteContent } from '../cms/siteContentService';
 
 export default function EventGalleryPage({ onOpenOrder }) {
   const { events: eventPhotos } = useGalleryContent();
+  const { banner, seo } = usePageContent(['event-gallery', '/event-gallery', 'events']);
+  const { siteSettings } = useSiteContent();
   const [lightboxImage, setLightboxImage] = useState(null);
   const [lightboxSlideIndex, setLightboxSlideIndex] = useState(0);
 
   return (
     <div className="event-gallery-page">
+      <SeoManager
+        seo={seo}
+        title={`Corporate Event Gallery — ${siteSettings.companyName || 'MB Automotives India'}`}
+        description={banner?.subtitle || ''}
+      />
       {/* Lightbox Modal */}
       {lightboxImage && (
         <div
@@ -137,12 +147,15 @@ export default function EventGalleryPage({ onOpenOrder }) {
         }}
       >
         <div className="container">
-          <div className="section-eyebrow section-eyebrow-dark">CORPORATE ARCHIVE & MILESTONES</div>
+          <div className="section-eyebrow section-eyebrow-dark">
+            {banner?.eyebrow || 'CORPORATE ARCHIVE & MILESTONES'}
+          </div>
           <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '12px', lineHeight: 1.2 }}>
-            A look back at our moments.
+            {banner?.heading || 'A look back at our moments.'}
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '780px', lineHeight: 1.6, marginBottom: '24px' }}>
-            Browse the genuine corporate event photographs preserved from the MB Dashcam website archive. Witness our journey in automotive security, state transport partnerships, and trade exhibitions since 2019.
+            {banner?.subtitle ||
+              'Browse the genuine corporate event photographs preserved from the MB Dashcam website archive. Witness our journey in automotive security, state transport partnerships, and trade exhibitions since 2019.'}
           </p>
 
           {/* Gallery Switcher Pills */}

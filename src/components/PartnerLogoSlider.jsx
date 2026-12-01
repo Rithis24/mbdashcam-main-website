@@ -1,9 +1,10 @@
 import React from 'react';
 import { useSiteContent } from '../cms/siteContentService';
 
-export default function PartnerLogoSlider({ heading }) {
+export default function PartnerLogoSlider({ eyebrow, heading, subtitle, maxDisplayCount = 0 }) {
   const { channelPartners } = useSiteContent();
-  const partners = channelPartners || [];
+  const rawPartners = channelPartners || [];
+  const partners = maxDisplayCount > 0 ? rawPartners.slice(0, maxDisplayCount) : rawPartners;
 
   if (partners.length === 0) {
     return null;
@@ -16,9 +17,19 @@ export default function PartnerLogoSlider({ heading }) {
   return (
     <section className="logo-ticker-section">
       <div className="container">
+        {eyebrow && (
+          <div style={{ textAlign: 'center', marginBottom: '6px' }}>
+            <span className="section-eyebrow">{eyebrow}</span>
+          </div>
+        )}
         <div className="logo-ticker-title">
           {heading || 'TRUSTED OEM INTEGRATIONS & CHANNEL PARTNERS'}
         </div>
+        {subtitle && (
+          <p style={{ textAlign: 'center', color: '#64748b', fontSize: '0.875rem', margin: '6px auto 18px auto', maxWidth: '680px' }}>
+            {subtitle}
+          </p>
+        )}
       </div>
 
       {useMarquee ? (
@@ -29,7 +40,7 @@ export default function PartnerLogoSlider({ heading }) {
                 {partner.logo ? (
                   <img
                     src={partner.logo}
-                    alt={partner.name}
+                    alt={partner.logoAlt || partner.name}
                     className="logo-loop-img"
                     loading="lazy"
                   />
@@ -46,7 +57,7 @@ export default function PartnerLogoSlider({ heading }) {
               {partner.logo ? (
                 <img
                   src={partner.logo}
-                  alt={partner.name}
+                  alt={partner.logoAlt || partner.name}
                   className="logo-loop-img"
                   loading="lazy"
                 />

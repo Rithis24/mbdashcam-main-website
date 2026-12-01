@@ -1,15 +1,21 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Search, Filter, ShoppingBag, ArrowRight, Download, FileText, Check, ShieldCheck, Zap } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { Search, Filter, Download, FileText, Check, Zap } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import SeoManager from '../components/SeoManager';
 import { useCatalogData } from '../cms/catalogService';
+import { useSiteContent } from '../cms/siteContentService';
+import { usePageContent } from '../cms/pageContentService';
 
 export default function ProductsPage({ onOpenOrder }) {
   const { categorySlug } = useParams();
   const { products, categories } = useCatalogData();
+  const { siteSettings } = useSiteContent();
+  const { banner, pillarsByKey, ctaBanners, b2bCtaSection, seo } = usePageContent(['products', '/products']);
+  const utilityLabels = siteSettings.utilityLabels || {};
+  const catalogPdfUrl = siteSettings.defaultCatalogUrl || '/assets/docs/MB-Catalogue.pdf';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(categorySlug || 'all');
-  const [selectedVoltage, setSelectedVoltage] = useState('all');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const categoryFilters = useMemo(() => {
@@ -21,10 +27,13 @@ export default function ProductsPage({ onOpenOrder }) {
   }, [categories, products.length]);
 
   useEffect(() => {
-    if (categorySlug) {
-      setSelectedCategory(categorySlug);
-    }
+    setSelectedCategory(categorySlug || 'all');
   }, [categorySlug]);
+
+  const activeCategoryObj = useMemo(
+    () => categories.find((c) => String(c.id).toLowerCase() === String(selectedCategory).toLowerCase()) || null,
+    [categories, selectedCategory]
+  );
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -57,50 +66,77 @@ export default function ProductsPage({ onOpenOrder }) {
     });
   }, [products, categoryFilters, searchQuery, selectedCategory]);
 
+  const ctaSection = ctaBanners?.[0] || null;
+  const voltageList =
+    pillarsByKey?.voltage?.cards?.length > 0
+      ? pillarsByKey.voltage.cards.map((c) => c.title).filter(Boolean)
+      : [
+          'DC 9V–36V Commercial (Buses & Trucks)',
+          'DC 12V–24V Passenger (Cars & SUVs)',
+          '5V Supercapacitor Isolated Feed'
+        ];
+
   return (
     <div className="products-page">
+      <SeoManager
+        seo={activeCategoryObj?.seo || seo}
+        title={
+          activeCategoryObj && activeCategoryObj.id !== 'all'
+            ? `${activeCategoryObj.label} — ${siteSettings.companyName || 'MB Automotives India'}`
+            : `Products Catalog — ${siteSettings.companyName || 'MB Automotives India'}`
+        }
+        description={activeCategoryObj?.description || banner?.subtitle || ''}
+      />
       {/* Header Banner */}
-      <section
-        style={{
-          backgroundColor: '#070a12',
-          color: '#ffffff',
-          padding: '52px 0 40px 0',
-          borderBottom: '1px solid #1e293b'
-        }}
-      >
-        <div className="container">
-          <span className="section-eyebrow section-eyebrow-dark">COMMERCIAL HARDWARE REPOSITORY</span>
-          <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '12px' }}>
-            Automotive Dashcams, ADAS & Fleet Telematics Hardware
-          </h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '720px', lineHeight: 1.6, marginBottom: '24px' }}>
-            Comprehensive lineup of dual-channel black boxes, AI neural fatigue cameras, heavy-duty reversing radar, and vibration-proof aviation cabling.
-          </p>
+      {!banner?.disabled && (
+        <section
+          style={{
+            backgroundColor: '#070a12',
+            color: '#ffffff',
+            padding: '52px 0 40px 0',
+            borderBottom: '1px solid #1e293b'
+          }}
+        >
+          <div className="container">
+            <span className="section-eyebrow section-eyebrow-dark">
+              {banner?.eyebrow || 'COMMERCIAL HARDWARE REPOSITORY'}
+            </span>
+            <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '12px' }}>
+              {activeCategoryObj && activeCategoryObj.id !== 'all'
+                ? activeCategoryObj.label
+                : banner?.heading || 'Automotive Dashcams, ADAS & Fleet Telematics Hardware'}
+            </h1>
+            <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '720px', lineHeight: 1.6, marginBottom: '24px' }}>
+              {(activeCategoryObj && activeCategoryObj.id !== 'all' && activeCategoryObj.description) ||
+                banner?.subtitle ||
+                'Comprehensive lineup of dual-channel black boxes, AI neural fatigue cameras, heavy-duty reversing radar, and vibration-proof aviation cabling.'}
+            </p>
 
-          {/* Quick Filter Chips */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            {categoryFilters.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: '6px',
-                  fontSize: '0.8125rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  backgroundColor: selectedCategory === cat.id ? '#0284c7' : 'rgba(255, 255, 255, 0.08)',
-                  color: selectedCategory === cat.id ? '#ffffff' : '#cbd5e1',
-                  border: selectedCategory === cat.id ? '1px solid #0284c7' : '1px solid rgba(255, 255, 255, 0.14)'
-                }}
-              >
-                {cat.label}
-              </button>
-            ))}
+            {/* Quick Filter Chips */}
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {categoryFilters.map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '6px',
+                    fontSize: '0.8125rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                    backgroundColor: selectedCategory === cat.id ? '#0284c7' : 'rgba(255, 255, 255, 0.08)',
+                    color: selectedCategory === cat.id ? '#ffffff' : '#cbd5e1',
+                    border: selectedCategory === cat.id ? '1px solid #0284c7' : '1px solid rgba(255, 255, 255, 0.14)'
+                  }}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Main Layout: Left Sidebar Filters + Right Product Grid */}
       <section className="section" style={{ backgroundColor: '#f8fafc' }}>
@@ -136,7 +172,7 @@ export default function ProductsPage({ onOpenOrder }) {
                   <Search size={16} color="#94a3b8" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
                   <input
                     type="text"
-                    placeholder="Search model, spec..."
+                    placeholder={banner?.searchPlaceholder || utilityLabels.searchProductsPlaceholder || 'Search model, spec...'}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="input-field"
@@ -180,18 +216,12 @@ export default function ProductsPage({ onOpenOrder }) {
                   Voltage Architecture
                 </label>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8125rem', color: '#475569' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Zap size={14} color="#0284c7" />
-                    <span>DC 9V–36V Commercial (Buses & Trucks)</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Zap size={14} color="#0284c7" />
-                    <span>DC 12V–24V Passenger (Cars & SUVs)</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Zap size={14} color="#0284c7" />
-                    <span>5V Supercapacitor Isolated Feed</span>
-                  </div>
+                  {voltageList.map((labelText) => (
+                    <div key={labelText} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Zap size={14} color="#0284c7" />
+                      <span>{labelText}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -205,7 +235,7 @@ export default function ProductsPage({ onOpenOrder }) {
                   Download complete specifications, pinouts, and cable configurations.
                 </p>
                 <a
-                  href="/assets/docs/MB-Catalogue.pdf"
+                  href={catalogPdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-primary btn-sm"
@@ -238,7 +268,9 @@ export default function ProductsPage({ onOpenOrder }) {
               ) : (
                 <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '48px', textAlign: 'center' }}>
                   <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                    No hardware found matching "{searchQuery}"
+                    {searchQuery
+                      ? (utilityLabels.noSearchResultsText || `No hardware found matching "${searchQuery}"`)
+                      : (utilityLabels.noProductsText || 'No hardware products available in this category')}
                   </h3>
                   <p style={{ color: '#64748b', fontSize: '0.875rem', marginBottom: '20px' }}>
                     Try searching for another term or click below to clear your filters.
@@ -251,36 +283,40 @@ export default function ProductsPage({ onOpenOrder }) {
             </div>
           </div>
 
-          {/* Bottom Banner on Product Page (Figma Page 2 Bottom) */}
-          <div style={{ marginTop: '56px' }}>
-            <div className="figma-cta-banner">
-              <div>
-                <span className="section-eyebrow section-eyebrow-dark">COMMERCIAL FLEET DISCOUNTS</span>
-                <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', fontWeight: 800, color: '#ffffff', marginBottom: '12px', lineHeight: 1.2 }}>
-                  Equipping a Fleet of 20+ Vehicles?
-                </h2>
-                <p style={{ color: '#cbd5e1', fontSize: '0.9375rem', lineHeight: 1.55, maxWidth: '540px' }}>
-                  We provide volume discounts, custom-length threaded aviation wiring harnesses, and on-site depot installation assistance across India.
-                </p>
-              </div>
+          {/* Bottom Banner */}
+          {!ctaSection?.disabled && !b2bCtaSection?.disabled && (
+            <div style={{ marginTop: '56px' }}>
+              <div className="figma-cta-banner">
+                <div>
+                  <span className="section-eyebrow section-eyebrow-dark">
+                    {ctaSection?.eyebrow || b2bCtaSection?.eyebrow || 'COMMERCIAL FLEET DISCOUNTS'}
+                  </span>
+                  <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', fontWeight: 800, color: '#ffffff', marginBottom: '12px', lineHeight: 1.2 }}>
+                    {ctaSection?.heading || b2bCtaSection?.heading || 'Equipping a Fleet of 20+ Vehicles?'}
+                  </h2>
+                  <p style={{ color: '#cbd5e1', fontSize: '0.9375rem', lineHeight: 1.55, maxWidth: '540px' }}>
+                    {ctaSection?.subtitle || b2bCtaSection?.subheading || 'We provide volume discounts, custom-length threaded aviation wiring harnesses, and on-site depot installation assistance across India.'}
+                  </p>
+                </div>
 
-              <div className="figma-cta-form-box">
-                <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
-                  Request Volume Pricing
-                </h4>
-                <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '12px' }}>
-                  Direct pricing quote for transport operators.
-                </p>
-                <form onSubmit={(e) => { e.preventDefault(); e.target.reset(); if (onOpenOrder) onOpenOrder(); }} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <input type="text" aria-label="Contact Name" placeholder="Contact Name" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
-                  <input type="tel" aria-label="Phone Number" placeholder="Phone Number" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
-                  <button type="submit" className="btn btn-primary" style={{ width: '100%', height: '38px', fontWeight: 700, fontSize: '0.8125rem' }}>
-                    Request Fleet Pricing
-                  </button>
-                </form>
+                <div className="figma-cta-form-box">
+                  <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
+                    {ctaSection?.sideTitle || b2bCtaSection?.formHeading || 'Request Volume Pricing'}
+                  </h4>
+                  <p style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '12px' }}>
+                    {ctaSection?.sideDescription || b2bCtaSection?.formSubheading || 'Direct pricing quote for transport operators.'}
+                  </p>
+                  <form onSubmit={(e) => { e.preventDefault(); e.target.reset(); if (onOpenOrder) onOpenOrder(); }} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <input type="text" aria-label="Contact Name" placeholder="Contact Name" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
+                    <input type="tel" aria-label="Phone Number" placeholder="Phone Number" required className="input-field" style={{ height: '36px', fontSize: '0.8125rem' }} />
+                    <button type="submit" className="btn btn-primary" style={{ width: '100%', height: '38px', fontWeight: 700, fontSize: '0.8125rem' }}>
+                      {ctaSection?.primaryButtonText || b2bCtaSection?.submitButtonText || 'Request Fleet Pricing'}
+                    </button>
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </div>

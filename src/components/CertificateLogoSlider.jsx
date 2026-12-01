@@ -1,9 +1,10 @@
 import React from 'react';
 import { useSiteContent } from '../cms/siteContentService';
 
-export default function CertificateLogoSlider({ eyebrow, heading }) {
+export default function CertificateLogoSlider({ eyebrow, heading, subtitle, maxDisplayCount = 0 }) {
   const { certificates } = useSiteContent();
-  const visibleLogos = (certificates || []).filter((item) => Boolean(item?.src));
+  const allVisible = (certificates || []).filter((item) => Boolean(item?.src));
+  const visibleLogos = maxDisplayCount > 0 ? allVisible.slice(0, maxDisplayCount) : allVisible;
 
   if (visibleLogos.length === 0) {
     return null;
@@ -28,7 +29,7 @@ export default function CertificateLogoSlider({ eyebrow, heading }) {
             {heading || 'Certified Quality & Government Homologation'}
           </h2>
           <p className="accreditation-ticker-sub">
-            Recognized under Government of India frameworks, BIS automotive safety standards, and ISO 9001:2015 quality control.
+            {subtitle || 'Recognized under Government of India frameworks, BIS automotive safety standards, and ISO 9001:2015 quality control.'}
           </p>
         </div>
       </div>

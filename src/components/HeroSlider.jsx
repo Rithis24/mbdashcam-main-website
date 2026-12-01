@@ -23,13 +23,17 @@ export default function HeroSlider({ onOpenOrder, sectionData }) {
   const [progress, setProgress] = useState(0);
   const touchStartXRef = useRef(null);
 
-  const DURATION_MS = 5500;
+  const DURATION_MS = ((heroSection?.autoplayInterval || 5.5) * 1000);
+  const autoplayEnabled = heroSection?.autoplay !== false;
+  const pauseOnHover = heroSection?.pauseOnHover !== false;
+  const showArrows = heroSection?.showArrows !== false;
+  const showDots = heroSection?.showDots !== false;
   const TICK_MS = 50;
   const STEP = (TICK_MS / DURATION_MS) * 100;
 
   // Automatic progress timer
   useEffect(() => {
-    if (isPaused || isHovered || slides.length <= 1) return;
+    if (!autoplayEnabled || isPaused || (pauseOnHover && isHovered) || slides.length <= 1) return;
 
     const timer = setInterval(() => {
       setProgress((prev) => {
@@ -42,7 +46,7 @@ export default function HeroSlider({ onOpenOrder, sectionData }) {
     }, TICK_MS);
 
     return () => clearInterval(timer);
-  }, [isPaused, isHovered, slides.length, STEP]);
+  }, [autoplayEnabled, isPaused, pauseOnHover, isHovered, slides.length, STEP]);
 
   if (heroSection?.disabled || slides.length === 0) {
     return null;
@@ -126,7 +130,7 @@ export default function HeroSlider({ onOpenOrder, sectionData }) {
                   <ArrowRight size={16} />
                 </Link>
 
-                {activeSlide.secondaryBtn.action === 'quote' ? (
+                {activeSlide.secondaryBtn.action === 'quote' || !activeSlide.secondaryBtn.link ? (
                   <button
                     type="button"
                     onClick={() =>
@@ -141,6 +145,11 @@ export default function HeroSlider({ onOpenOrder, sectionData }) {
                     <span>{activeSlide.secondaryBtn.text}</span>
                     <ArrowUpRight size={16} />
                   </button>
+                ) : /^https?:/i.test(activeSlide.secondaryBtn.link) ? (
+                  <a href={activeSlide.secondaryBtn.link} target="_blank" rel="noopener noreferrer" className="hero-btn-secondary-dark">
+                    <span>{activeSlide.secondaryBtn.text}</span>
+                    <ArrowUpRight size={16} />
+                  </a>
                 ) : (
                   <Link to={activeSlide.secondaryBtn.link} className="hero-btn-secondary-dark">
                     <span>{activeSlide.secondaryBtn.text}</span>
@@ -164,10 +173,18 @@ export default function HeroSlider({ onOpenOrder, sectionData }) {
                 <img
                   key={activeSlide.id}
                   src={activeSlide.image}
-                  alt={activeSlide.badge}
+                  alt={activeSlide.imageAlt || activeSlide.badge}
                   className="hero-media-square-img"
                   loading="eager"
                 />
+                {activeSlide.foregroundImage && (
+                  <img
+                    src={activeSlide.foregroundImage}
+                    alt={activeSlide.foregroundImageAlt || activeSlide.badge}
+                    className="hero-media-square-img"
+                    style={{ position: 'absolute', inset: 0, objectFit: 'contain', padding: '18px', zIndex: 2 }}
+                  />
+                )}
 
                 {/* Subtle Vignette Overlay */}
                 <div className="hero-media-square-vignette" />
@@ -187,66 +204,70 @@ export default function HeroSlider({ onOpenOrder, sectionData }) {
                 <span className="hero-platform-tag">INTEGRATED VEHICLE TECHNOLOGY</span>
 
                 <div className="hero-controls-cluster">
-                  {/* Prev Button */}
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    className="hero-nav-arrow"
-                    aria-label="Previous slide"
-                    title="Previous slide"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
+                  {showArrows && (
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      className="hero-nav-arrow"
+                      aria-label="Previous slide"
+                      title="Previous slide"
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                  )}
 
-                  {/* Dots / Active Pill with Cyan Progress Fill */}
-                  <div className="hero-dots-track">
-                    {slides.map((s, idx) => {
-                      const isActive = safeSlideIdx === idx;
-                      return (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => goToSlide(idx)}
-                          className={isActive ? 'hero-dot-item active-pill' : 'hero-dot-item'}
-                          aria-label={`Go to slide ${idx + 1}: ${s.badge}`}
-                          title={s.badge}
-                        >
-                          {isActive && (
-                            <span
-                              className="hero-dot-fill-progress"
-                              style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {showDots && (
+                    <div className="hero-dots-track">
+                      {slides.map((s, idx) => {
+                        const isActive = safeSlideIdx === idx;
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => goToSlide(idx)}
+                            className={isActive ? 'hero-dot-item active-pill' : 'hero-dot-item'}
+                            aria-label={`Go to slide ${idx + 1}: ${s.badge}`}
+                            title={s.badge}
+                          >
+                            {isActive && (
+                              <span
+                                className="hero-dot-fill-progress"
+                                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
 
-                  {/* Play / Pause Toggle Button */}
-                  <button
-                    type="button"
-                    onClick={togglePlayPause}
-                    className="hero-play-pause-btn"
-                    aria-label={isPaused ? 'Resume auto-advance' : 'Pause auto-advance'}
-                    title={isPaused ? 'Resume auto-advance' : 'Pause auto-advance'}
-                  >
-                    {isPaused ? (
-                      <Play size={13} fill="currentColor" />
-                    ) : (
-                      <Pause size={13} fill="currentColor" />
-                    )}
-                  </button>
+                  {autoplayEnabled && (
+                    <button
+                      type="button"
+                      onClick={togglePlayPause}
+                      className="hero-play-pause-btn"
+                      aria-label={isPaused ? 'Resume auto-advance' : 'Pause auto-advance'}
+                      title={isPaused ? 'Resume auto-advance' : 'Pause auto-advance'}
+                    >
+                      {isPaused ? (
+                        <Play size={13} fill="currentColor" />
+                      ) : (
+                        <Pause size={13} fill="currentColor" />
+                      )}
+                    </button>
+                  )}
 
-                  {/* Next Button with Circular Cyan Border */}
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className="hero-nav-arrow next-highlight"
-                    aria-label="Next slide"
-                    title="Next slide"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
+                  {showArrows && (
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      className="hero-nav-arrow next-highlight"
+                      aria-label="Next slide"
+                      title="Next slide"
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

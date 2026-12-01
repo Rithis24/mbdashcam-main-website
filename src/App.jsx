@@ -6,6 +6,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import OrderModal from './components/OrderModal';
 import PreviewBanner from './components/PreviewBanner';
+import SeoManager from './components/SeoManager';
 import { initializeDraftPreviewFromUrl } from './cms/sanityPreview';
 
 // Pages
@@ -81,6 +82,7 @@ function AppContent({
   return (
     <>
       <ScrollToTop />
+      {!isStudioRoute && <SeoManager />}
       {!isStudioRoute && <ScrollAnimationManager />}
 
       {/* Header with Navigation & Mega Menu (public site only) */}

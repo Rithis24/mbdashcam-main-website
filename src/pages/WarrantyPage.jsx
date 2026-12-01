@@ -12,11 +12,15 @@ import {
   Phone,
   Mail
 } from 'lucide-react';
+import SeoManager from '../components/SeoManager';
 import { useCatalogData } from '../cms/catalogService';
-import siteConfig from '../data/siteConfig';
+import { useSiteContent } from '../cms/siteContentService';
+import { usePageContent } from '../cms/pageContentService';
 
 export default function WarrantyPage() {
   const { products } = useCatalogData();
+  const { siteSettings } = useSiteContent();
+  const { banner, warrantyPolicy, seo } = usePageContent(['warranty', '/warranty', 'warranty-registration']);
   const [activeTab, setActiveTab] = useState('register'); // 'register' | 'check'
 
   // Registration Form State
@@ -96,59 +100,70 @@ export default function WarrantyPage() {
 
   return (
     <div className="warranty-page">
-      {/* Page Hero */}
-      <section
-        style={{
-          backgroundColor: '#070a12',
-          color: '#ffffff',
-          padding: '64px 0 44px 0',
-          borderBottom: '1px solid #1e293b'
-        }}
-      >
-        <div className="container text-center">
-          <span className="section-eyebrow section-eyebrow-dark">OFFICIAL OEM WARRANTY PORTAL</span>
-          <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px' }}>
-            Warranty Registration & Verification
-          </h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '720px', margin: '0 auto', lineHeight: 1.6 }}>
-            Register your commercial dashcam, bus black box, or vehicle sensor system within 30 days of installation to activate authorized factory warranty coverage and pan-India depot service support.
-          </p>
+      <SeoManager
+        seo={seo}
+        title={`Warranty Registration & Status — ${siteSettings.companyName || 'MB Automotives India'}`}
+        description={banner?.subtitle || ''}
+      />
 
-          {/* Tab Switcher */}
-          <div style={{ display: 'inline-flex', backgroundColor: '#0f172a', padding: '4px', borderRadius: '10px', marginTop: '28px', border: '1px solid #1e293b' }}>
-            <button
-              type="button"
-              onClick={() => setActiveTab('register')}
-              style={{
-                padding: '9px 24px',
-                borderRadius: '8px',
-                fontSize: '0.875rem',
-                fontWeight: 700,
-                color: activeTab === 'register' ? '#ffffff' : '#94a3b8',
-                backgroundColor: activeTab === 'register' ? '#0284c7' : 'transparent',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              New Warranty Registration
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('check')}
-              style={{
-                padding: '9px 24px',
-                borderRadius: '8px',
-                fontSize: '0.875rem',
-                fontWeight: 700,
-                color: activeTab === 'check' ? '#ffffff' : '#94a3b8',
-                backgroundColor: activeTab === 'check' ? '#0284c7' : 'transparent',
-                transition: 'all 0.2s ease'
-              }}
-            >
-              Check Warranty Status
-            </button>
+      {/* Page Hero */}
+      {!banner?.disabled && (
+        <section
+          style={{
+            backgroundColor: '#070a12',
+            color: '#ffffff',
+            padding: '64px 0 44px 0',
+            borderBottom: '1px solid #1e293b'
+          }}
+        >
+          <div className="container text-center">
+            <span className="section-eyebrow section-eyebrow-dark">
+              {banner?.eyebrow || 'OFFICIAL OEM WARRANTY PORTAL'}
+            </span>
+            <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px' }}>
+              {banner?.heading || 'Warranty Registration & Verification'}
+            </h1>
+            <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '720px', margin: '0 auto', lineHeight: 1.6 }}>
+              {banner?.subtitle ||
+                'Register your commercial dashcam, bus black box, or vehicle sensor system within 30 days of installation to activate authorized factory warranty coverage and pan-India depot service support.'}
+            </p>
+
+            {/* Tab Switcher */}
+            <div style={{ display: 'inline-flex', backgroundColor: '#0f172a', padding: '4px', borderRadius: '10px', marginTop: '28px', border: '1px solid #1e293b' }}>
+              <button
+                type="button"
+                onClick={() => setActiveTab('register')}
+                style={{
+                  padding: '9px 24px',
+                  borderRadius: '8px',
+                  fontSize: '0.875rem',
+                  fontWeight: 700,
+                  color: activeTab === 'register' ? '#ffffff' : '#94a3b8',
+                  backgroundColor: activeTab === 'register' ? '#0284c7' : 'transparent',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                {warrantyPolicy?.registerTabLabel || 'New Warranty Registration'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('check')}
+                style={{
+                  padding: '9px 24px',
+                  borderRadius: '8px',
+                  fontSize: '0.875rem',
+                  fontWeight: 700,
+                  color: activeTab === 'check' ? '#ffffff' : '#94a3b8',
+                  backgroundColor: activeTab === 'check' ? '#0284c7' : 'transparent',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                {warrantyPolicy?.checkTabLabel || 'Check Warranty Status'}
+              </button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Main Form or Lookup Section */}
       <section className="section" style={{ backgroundColor: '#ffffff' }}>
@@ -663,7 +678,8 @@ export default function WarrantyPage() {
                 Check Registered Device Warranty
               </h2>
               <p style={{ color: '#64748b', fontSize: '0.9375rem', textAlign: 'center', maxWidth: '540px', margin: '0 auto 28px auto' }}>
-                Enter your device serial number (S/N) or warranty reference ID (e.g., MB-WAR-849201) to verify active factory coverage.
+                {warrantyPolicy?.lookupNotice ||
+                  'Enter your device serial number (S/N) or warranty reference ID (e.g., MB-WAR-849201) to verify active factory coverage.'}
               </p>
 
               <form onSubmit={handleLookup} style={{ display: 'flex', gap: '10px', maxWidth: '560px', margin: '0 auto 36px auto', flexWrap: 'wrap' }}>
@@ -752,42 +768,70 @@ export default function WarrantyPage() {
           )}
 
           {/* Warranty Terms Summary */}
-          <div style={{ marginTop: '56px', borderTop: '1px solid #e2e8f0', paddingTop: '36px' }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', marginBottom: '18px', textAlign: 'center' }}>
-              MB Automotives India Warranty Framework
-            </h3>
-            <div className="grid-3">
-              <div className="card" style={{ padding: '20px' }}>
-                <Award size={22} color="#0284c7" style={{ marginBottom: '10px' }} />
-                <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
-                  24 Months Commercial Guarantee
-                </h4>
-                <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-                  Commercial bus and truck black boxes include 24-month hardware coverage against internal component faults and voltage damage.
+          {!warrantyPolicy?.disabled && (
+            <div style={{ marginTop: '56px', borderTop: '1px solid #e2e8f0', paddingTop: '36px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', marginBottom: '12px', textAlign: 'center' }}>
+                {warrantyPolicy?.policyHeading || `${siteSettings.companyName || 'MB Automotives India'} Warranty Framework`}
+              </h3>
+              {warrantyPolicy?.policyDescription && (
+                <p style={{ color: '#64748b', fontSize: '0.90625rem', textAlign: 'center', maxWidth: '720px', margin: '0 auto 20px auto', lineHeight: 1.55 }}>
+                  {warrantyPolicy.policyDescription}
                 </p>
-              </div>
+              )}
 
-              <div className="card" style={{ padding: '20px' }}>
-                <Clock size={22} color="#0284c7" style={{ marginBottom: '10px' }} />
-                <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
-                  Supercapacitor Thermal Guard
-                </h4>
-                <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-                  High-temperature dual supercapacitors are covered for continuous windshield operation up to 75°C with zero fire or swelling risks.
-                </p>
-              </div>
+              {warrantyPolicy?.coverageTerms?.length > 0 ? (
+                <div className="grid-3">
+                  {warrantyPolicy.coverageTerms.map((term, idx) => (
+                    <div key={idx} className="card" style={{ padding: '20px' }}>
+                      <ShieldCheck size={22} color="#0284c7" style={{ marginBottom: '10px' }} />
+                      <p style={{ fontSize: '0.84375rem', color: '#334155', lineHeight: 1.55, margin: 0 }}>{term}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid-3">
+                  <div className="card" style={{ padding: '20px' }}>
+                    <Award size={22} color="#0284c7" style={{ marginBottom: '10px' }} />
+                    <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
+                      24 Months Commercial Guarantee
+                    </h4>
+                    <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                      Commercial bus and truck black boxes include 24-month hardware coverage against internal component faults and voltage damage.
+                    </p>
+                  </div>
 
-              <div className="card" style={{ padding: '20px' }}>
-                <ShieldCheck size={22} color="#0284c7" style={{ marginBottom: '10px' }} />
-                <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
-                  Pan-India Depot Replacement
-                </h4>
-                <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
-                  Direct depot replacement and harness inspection through our regional technical service network in Tamil Nadu, Karnataka, and pan-India.
-                </p>
-              </div>
+                  <div className="card" style={{ padding: '20px' }}>
+                    <Clock size={22} color="#0284c7" style={{ marginBottom: '10px' }} />
+                    <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
+                      Supercapacitor Thermal Guard
+                    </h4>
+                    <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                      High-temperature dual supercapacitors are covered for continuous windshield operation up to 75°C with zero fire or swelling risks.
+                    </p>
+                  </div>
+
+                  <div className="card" style={{ padding: '20px' }}>
+                    <ShieldCheck size={22} color="#0284c7" style={{ marginBottom: '10px' }} />
+                    <h4 style={{ fontSize: '0.9375rem', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
+                      Pan-India Depot Replacement
+                    </h4>
+                    <p style={{ fontSize: '0.8125rem', color: '#64748b', lineHeight: 1.5, margin: 0 }}>
+                      Direct depot replacement and harness inspection through our regional technical service network in Tamil Nadu, Karnataka, and pan-India.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {warrantyPolicy?.supportingDocumentUrl && (
+                <div style={{ textAlign: 'center', marginTop: '24px' }}>
+                  <a href={warrantyPolicy.supportingDocumentUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                    <FileText size={15} />
+                    <span>{warrantyPolicy.supportingDocLabel || 'Download Official Warranty Policy (PDF)'}</span>
+                  </a>
+                </div>
+              )}
             </div>
-          </div>
+          )}
         </div>
       </section>
     </div>

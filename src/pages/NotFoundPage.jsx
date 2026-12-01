@@ -1,8 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Home, ShoppingBag } from 'lucide-react';
+import { Home, ShoppingBag } from 'lucide-react';
+import { useSiteContent } from '../cms/siteContentService';
+import SeoManager from '../components/SeoManager';
 
 export default function NotFoundPage() {
+  const { siteSettings } = useSiteContent();
+  const labels = siteSettings.utilityLabels || {};
+  const title = labels.notFoundTitle || 'Page Not Found';
+  const description =
+    labels.notFoundDescription ||
+    'The requested page could not be located on the MB Automotives India website. Please use the navigation links below to return to our commercial hardware catalog.';
+
   return (
     <div
       style={{
@@ -15,6 +24,7 @@ export default function NotFoundPage() {
         backgroundColor: '#ffffff'
       }}
     >
+      <SeoManager title={`404 — ${title} | ${siteSettings.companyName || 'MB Automotives India'}`} description={description} />
       <div style={{ maxWidth: '480px' }}>
         <div
           style={{
@@ -30,11 +40,11 @@ export default function NotFoundPage() {
         </div>
 
         <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0f172a', marginBottom: '12px' }}>
-          Page Not Found
+          {title}
         </h1>
 
         <p style={{ color: '#64748b', fontSize: '1rem', lineHeight: 1.6, marginBottom: '28px' }}>
-          The requested page could not be located on the MB Automotives India website. Please use the navigation links below to return to our commercial hardware catalog.
+          {description}
         </p>
 
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>

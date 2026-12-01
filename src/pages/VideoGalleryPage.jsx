@@ -10,10 +10,15 @@ import {
   Clock,
   Filter
 } from 'lucide-react';
+import SeoManager from '../components/SeoManager';
 import { useMediaSupportContent } from '../cms/mediaSupportService';
+import { usePageContent } from '../cms/pageContentService';
+import { useSiteContent } from '../cms/siteContentService';
 
 export default function VideoGalleryPage({ onOpenOrder }) {
   const { videos } = useMediaSupportContent();
+  const { banner, videoGallerySection, seo } = usePageContent(['video-gallery', '/video-gallery', 'gallery-videos']);
+  const { siteSettings } = useSiteContent();
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'external' | 'local' | 'bus' | 'dms'
   const [activeVideoId, setActiveVideoId] = useState(1);
 
@@ -34,6 +39,11 @@ export default function VideoGalleryPage({ onOpenOrder }) {
 
   return (
     <div className="video-gallery-page">
+      <SeoManager
+        seo={seo}
+        title={`Product Video Gallery — ${siteSettings.companyName || 'MB Automotives India'}`}
+        description={banner?.subtitle || videoGallerySection?.subtitle || ''}
+      />
       {/* Page Header */}
       <section
         style={{
@@ -44,12 +54,16 @@ export default function VideoGalleryPage({ onOpenOrder }) {
         }}
       >
         <div className="container">
-          <div className="section-eyebrow section-eyebrow-dark">FIELD EVIDENCE & VIDEO VAULT</div>
+          <div className="section-eyebrow section-eyebrow-dark">
+            {banner?.eyebrow || videoGallerySection?.eyebrow || 'FIELD EVIDENCE & VIDEO VAULT'}
+          </div>
           <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '12px', lineHeight: 1.2 }}>
-            Product Video Gallery
+            {banner?.heading || videoGallerySection?.heading || 'Product Video Gallery'}
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '780px', lineHeight: 1.6, marginBottom: '24px' }}>
-            Watch self-hosted vault recordings and external YouTube streaming demonstrations of MB Dashcam vehicle surveillance, AI DMS prompts, and fleet road recordings.
+            {banner?.subtitle ||
+              videoGallerySection?.subtitle ||
+              'Watch self-hosted vault recordings and external YouTube streaming demonstrations of MB Dashcam vehicle surveillance, AI DMS prompts, and fleet road recordings.'}
           </p>
 
           {/* Gallery Switcher Pills */}

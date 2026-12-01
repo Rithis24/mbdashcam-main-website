@@ -10,6 +10,7 @@ import downloadItem from './downloadItem.js';
 import faqItem from './faqItem.js';
 import photoGalleryItem from './photoGalleryItem.js';
 import corporateEvent from './corporateEvent.js';
+import applicationCase from './applicationCase.js';
 import { allSectionTypes } from './sections.js';
 
 export const schemaTypes = [
@@ -25,6 +26,7 @@ export const schemaTypes = [
   faqItem,
   photoGalleryItem,
   corporateEvent,
+  applicationCase,
   ...allSectionTypes
 ];
 

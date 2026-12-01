@@ -15,12 +15,18 @@ import {
   Filter,
   Check
 } from 'lucide-react';
+import SeoManager from '../components/SeoManager';
 import { useCatalogData } from '../cms/catalogService';
 import { useMediaSupportContent } from '../cms/mediaSupportService';
+import { usePageContent } from '../cms/pageContentService';
+import { useSiteContent } from '../cms/siteContentService';
 
 export default function DownloadsPage({ onOpenOrder }) {
   const { products } = useCatalogData();
   const { downloads: verifiedDocuments } = useMediaSupportContent();
+  const { banner, downloadsSection, ctaBanners, seo } = usePageContent(['downloads', '/downloads', 'download', 'brochure']);
+  const { siteSettings } = useSiteContent();
+  const softwareCta = ctaBanners?.[0] || null;
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -59,50 +65,62 @@ export default function DownloadsPage({ onOpenOrder }) {
 
   return (
     <div className="downloads-page">
-      {/* Page Hero Banner */}
-      <section
-        style={{
-          backgroundColor: '#070a12',
-          color: '#ffffff',
-          padding: '60px 0 44px 0',
-          borderBottom: '1px solid #1e293b'
-        }}
-      >
-        <div className="container">
-          <div className="section-eyebrow section-eyebrow-dark">TECHNICAL DOCUMENTATION & DOWNLOADS</div>
-          <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px', lineHeight: 1.2 }}>
-            Catalogues, Product Datasheets & Certifications
-          </h1>
-          <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '760px', lineHeight: 1.6, marginBottom: '24px' }}>
-            Download verified hardware specification sheets, official master catalogues, statutory government registrations, and technical homologation documentation.
-          </p>
+      <SeoManager
+        seo={seo}
+        title={`Downloads & Catalogues — ${siteSettings.companyName || 'MB Automotives India'}`}
+        description={banner?.subtitle || downloadsSection?.subtitle || ''}
+      />
 
-          {/* Search Bar */}
-          <div style={{ maxWidth: '480px', position: 'relative' }}>
-            <Search
-              size={18}
-              color="#64748b"
-              style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
-            />
-            <input
-              type="text"
-              aria-label="Search brochures, datasheets, or certificates"
-              placeholder="Search brochures, datasheets, or certificates..."
+      {/* Page Hero Banner */}
+      {!banner?.disabled && (
+        <section
+          style={{
+            backgroundColor: '#070a12',
+            color: '#ffffff',
+            padding: '60px 0 44px 0',
+            borderBottom: '1px solid #1e293b'
+          }}
+        >
+          <div className="container">
+            <div className="section-eyebrow section-eyebrow-dark">
+              {banner?.eyebrow || downloadsSection?.eyebrow || 'TECHNICAL DOCUMENTATION & DOWNLOADS'}
+            </div>
+            <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '14px', lineHeight: 1.2 }}>
+              {banner?.heading || downloadsSection?.heading || 'Catalogues, Product Datasheets & Certifications'}
+            </h1>
+            <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '760px', lineHeight: 1.6, marginBottom: '24px' }}>
+              {banner?.subtitle ||
+                downloadsSection?.subtitle ||
+                'Download verified hardware specification sheets, official master catalogues, statutory government registrations, and technical homologation documentation.'}
+            </p>
+
+            {/* Search Bar */}
+            <div style={{ maxWidth: '480px', position: 'relative' }}>
+              <Search
+                size={18}
+                color="#64748b"
+                style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+              />
+              <input
+                type="text"
+                aria-label="Search brochures, datasheets, or certificates"
+                placeholder={banner?.searchPlaceholder || 'Search brochures, datasheets, or certificates...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="input-field"
-              style={{
-                width: '100%',
-                paddingLeft: '44px',
-                backgroundColor: 'rgba(15, 23, 42, 0.85)',
-                border: '1px solid #334155',
-                color: '#ffffff',
-                borderRadius: '10px'
-              }}
-            />
+                style={{
+                  width: '100%',
+                  paddingLeft: '44px',
+                  backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                  border: '1px solid #334155',
+                  color: '#ffffff',
+                  borderRadius: '10px'
+                }}
+              />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Main Content Area */}
       <section className="section" style={{ backgroundColor: '#ffffff', paddingTop: '40px' }}>
@@ -423,13 +441,13 @@ export default function DownloadsPage({ onOpenOrder }) {
           )}
 
           {/* Section 3: Telematics Software & Mobile APKs */}
-          {(activeTab === 'all' || activeTab === 'software') && (
+          {(activeTab === 'all' || activeTab === 'software') && !softwareCta?.disabled && (
             <div style={{ marginBottom: '40px' }}>
               <div style={{ marginBottom: '24px' }}>
-                <span className="section-eyebrow">ENTERPRISE TELEMATICS SUITE</span>
-                <h2 className="section-title">Fleet Monitoring Software & Mobile APKs</h2>
+                <span className="section-eyebrow">{softwareCta?.eyebrow || 'ENTERPRISE TELEMATICS SUITE'}</span>
+                <h2 className="section-title">{softwareCta?.heading || 'Fleet Monitoring Software & Mobile APKs'}</h2>
                 <p className="section-subtitle">
-                  Provisioning and configuration details for client desktop consoles and Android mobile clients.
+                  {softwareCta?.subtitle || 'Provisioning and configuration details for client desktop consoles and Android mobile clients.'}
                 </p>
               </div>
 
@@ -445,7 +463,7 @@ export default function DownloadsPage({ onOpenOrder }) {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px', alignItems: 'center' }}>
                   <div>
                     <span className="badge badge-blue" style={{ marginBottom: '10px' }}>
-                      CLIENT PROVISIONED TELEMATICS
+                      {softwareCta?.badge || 'CLIENT PROVISIONED TELEMATICS'}
                     </span>
                     <h3 style={{ fontSize: '1.375rem', fontWeight: 800, color: '#ffffff', marginBottom: '10px' }}>
                       MB Fleet CMS Desktop & Android Driver APK
@@ -454,18 +472,19 @@ export default function DownloadsPage({ onOpenOrder }) {
                       To maintain strict enterprise security and data privacy, 4G Live Video Streaming APKs and Desktop CMS monitoring clients are provisioned directly per commercial fleet account with custom server IP configurations and encrypted access keys.
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '24px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem', color: '#cbd5e1' }}>
-                        <CheckCircle size={15} color="#38bdf8" />
-                        <span>High-Speed Indian Cloud Video Streaming Servers</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem', color: '#cbd5e1' }}>
-                        <CheckCircle size={15} color="#38bdf8" />
-                        <span>Dual-lens synchronized live view and GPS route playback</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem', color: '#38bdf8' }}>
-                        <CheckCircle size={15} color="#38bdf8" />
-                        <span>Dedicated bilingual depot support & setup assistance</span>
-                      </div>
+                      {(softwareCta?.bullets?.length > 0
+                        ? softwareCta.bullets
+                        : [
+                            'High-Speed Indian Cloud Video Streaming Servers',
+                            'Dual-lens synchronized live view and GPS route playback',
+                            'Dedicated bilingual depot support & setup assistance'
+                          ]
+                      ).map((bullet) => (
+                        <div key={bullet} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem', color: '#cbd5e1' }}>
+                          <CheckCircle size={15} color="#38bdf8" />
+                          <span>{bullet}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
@@ -481,10 +500,11 @@ export default function DownloadsPage({ onOpenOrder }) {
                     }}
                   >
                     <strong style={{ fontSize: '1rem', color: '#ffffff' }}>
-                      Request Software Access / APK Download:
+                      {softwareCta?.sideTitle || 'Request Software Access / APK Download:'}
                     </strong>
                     <p style={{ fontSize: '0.8125rem', color: '#94a3b8', lineHeight: 1.5, margin: 0 }}>
-                      Contact our technical telemetry desk with your organization details to receive direct APK download links and CMS installation credentials.
+                      {softwareCta?.sideDescription ||
+                        'Contact our technical telemetry desk with your organization details to receive direct APK download links and CMS installation credentials.'}
                     </p>
                     <button
                       type="button"
@@ -493,14 +513,14 @@ export default function DownloadsPage({ onOpenOrder }) {
                       style={{ width: '100%', justifyContent: 'center' }}
                     >
                       <Smartphone size={16} />
-                      <span>Request Fleet APK Package</span>
+                      <span>{softwareCta?.primaryButtonText || 'Request Fleet APK Package'}</span>
                     </button>
                     <Link
-                      to="/contact"
+                      to={softwareCta?.secondaryButtonLink || '/contact'}
                       className="btn btn-secondary"
                       style={{ width: '100%', justifyContent: 'center', backgroundColor: '#0b1329', color: '#38bdf8', borderColor: '#334155' }}
                     >
-                      <span>Contact Technical Support</span>
+                      <span>{softwareCta?.secondaryButtonText || 'Contact Technical Support'}</span>
                     </Link>
                   </div>
                 </div>

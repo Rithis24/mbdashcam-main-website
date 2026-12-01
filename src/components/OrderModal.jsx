@@ -1,18 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle, Package, Truck, Phone, Mail, Building, FileText } from 'lucide-react';
+import { X, CheckCircle } from 'lucide-react';
 import { useCatalogData } from '../cms/catalogService';
+import { useSiteContent } from '../cms/siteContentService';
+
+const DEFAULT_QUANTITY_OPTIONS = [
+  '1 – 5 Units (Evaluation / Pilot)',
+  '6 – 20 Units (Fleet Depot)',
+  '21 – 50 Units (Commercial Transit)',
+  '50+ Units (Enterprise OEM)'
+];
+
+const DEFAULT_VEHICLE_TYPES = [
+  'Commercial Bus / Intercity Coach',
+  'Freight Truck / Heavy Trailer',
+  'School / Institutional Bus',
+  'Car / SUV / Passenger Fleet',
+  'Motorcycle / Delivery Two-Wheeler'
+];
 
 export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
   const { products } = useCatalogData();
+  const { siteSettings } = useSiteContent();
+  const modalCfg = siteSettings.orderModalSettings || {};
+
+  const quantityOptions =
+    Array.isArray(modalCfg.quantityOptions) && modalCfg.quantityOptions.length > 0
+      ? modalCfg.quantityOptions
+      : DEFAULT_QUANTITY_OPTIONS;
+
+  const vehicleTypes =
+    Array.isArray(modalCfg.vehicleTypes) && modalCfg.vehicleTypes.length > 0
+      ? modalCfg.vehicleTypes
+      : DEFAULT_VEHICLE_TYPES;
+
   const [formData, setFormData] = useState({
     productName: '',
-    quantity: '1-5 Units',
+    quantity: quantityOptions[0],
     customerName: '',
     companyName: '',
     phone: '',
     email: '',
     city: '',
-    vehicleType: 'Commercial Bus / Coach',
+    vehicleType: vehicleTypes[0],
     requirements: ''
   });
 
@@ -108,10 +137,10 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
         >
           <div>
             <span className="section-eyebrow" style={{ fontSize: '0.6875rem', marginBottom: '2px' }}>
-              B2B & FLEET QUOTATION
+              {modalCfg.subtitle || 'B2B & FLEET QUOTATION'}
             </span>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-              Place an Order / Request Quote
+              {modalCfg.title || 'Place an Order / Request Quote'}
             </h3>
           </div>
           <button
@@ -154,7 +183,7 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
                 <CheckCircle size={36} />
               </div>
               <h3 style={{ fontSize: '1.375rem', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-                Quotation Request Logged
+                {modalCfg.successTitle || 'Quotation Request Logged'}
               </h3>
               <div
                 style={{
@@ -173,7 +202,11 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
                 REFERENCE ID: {orderRef}
               </div>
               <p style={{ color: '#475569', fontSize: '0.9375rem', lineHeight: 1.6, marginBottom: '24px' }}>
-                Thank you for your order request for <strong>{formData.productName}</strong>. Our commercial telematics team at MB Automotives India will review your vehicle requirements and dispatch the official price quotation and warranty specifications to your email/phone within 24 hours.
+                {modalCfg.successMessage || (
+                  <>
+                    Thank you for your order request for <strong>{formData.productName}</strong>. Our commercial telematics team at {siteSettings.companyName || 'MB Automotives India'} will review your vehicle requirements and dispatch the official price quotation and warranty specifications to your email/phone within 24 hours.
+                  </>
+                )}
               </p>
               <button onClick={handleReset} className="btn btn-primary" style={{ minWidth: '160px' }}>
                 Close Window
@@ -210,10 +243,9 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
                     onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
                     required
                   >
-                    <option value="1-5 Units">1 – 5 Units (Evaluation / Pilot)</option>
-                    <option value="6-20 Units">6 – 20 Units (Fleet Fleet Depot)</option>
-                    <option value="21-50 Units">21 – 50 Units (Commercial Transit)</option>
-                    <option value="50+ Units">50+ Units (Enterprise OEM)</option>
+                    {quantityOptions.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
                   </select>
                 </div>
 
@@ -227,11 +259,9 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
                     onChange={(e) => setFormData({ ...formData, vehicleType: e.target.value })}
                     required
                   >
-                    <option value="Commercial Bus / Coach">Commercial Bus / Intercity Coach</option>
-                    <option value="Freight Truck / Trailer">Freight Truck / Heavy Trailer</option>
-                    <option value="School / Institutional Bus">School / Institutional Bus</option>
-                    <option value="Car / Passenger Vehicle">Car / SUV / Passenger Fleet</option>
-                    <option value="Motorcycle / Delivery Fleet">Motorcycle / Delivery Two-Wheeler</option>
+                    {vehicleTypes.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -324,7 +354,7 @@ export default function OrderModal({ isOpen, onClose, preselectedProduct }) {
 
               <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
                 <button type="submit" className="btn btn-primary btn-lg" style={{ flex: 1 }}>
-                  Submit Order / Quote Request
+                  {modalCfg.submitButtonText || 'Submit Order / Quote Request'}
                 </button>
                 <button type="button" onClick={onClose} className="btn btn-secondary btn-lg">
                   Cancel

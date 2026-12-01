@@ -33,12 +33,25 @@ export default defineType({
       title: 'Partner Brand Logo',
       type: 'image',
       options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string'
+        })
+      ],
       validation: (Rule) => Rule.required()
     }),
     defineField({
       name: 'websiteUrl',
       title: 'Partner Official Website Link',
       type: 'url'
+    }),
+    defineField({
+      name: 'published',
+      title: 'Published on Website',
+      type: 'boolean',
+      initialValue: true
     }),
     defineField({
       name: 'sortOrder',
@@ -58,7 +71,16 @@ export default defineType({
     select: {
       title: 'name',
       subtitle: 'category',
+      published: 'published',
       media: 'logo'
+    },
+    prepare({ title, subtitle, published, media }) {
+      const status = published === false ? 'Hidden' : 'Published';
+      return {
+        title: title || 'Channel Partner',
+        subtitle: `${subtitle || 'OEM Partner'} • ${status}`,
+        media
+      };
     }
   }
 });

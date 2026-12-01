@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import fallbackProductsData from '../data/products.json';
-import { safeFetchCms, urlForImage } from './sanityClient';
+import { safeFetchCmsWithStatus, urlForImage } from './sanityClient';
 
 const DEFAULT_FALLBACK_IMAGE = '/assets/branding/about-hero-image.png';
 const DEFAULT_CATALOGUE_PDF = '/assets/docs/MB-Catalogue.pdf';
@@ -17,7 +17,7 @@ export const DEFAULT_CATEGORY_FILTERS = [
 ];
 
 export const PRODUCTS_QUERY = `
-  *[_type == "product"] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
+  *[_type == "product" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
     _id,
     name,
     "slug": slug.current,
@@ -29,10 +29,44 @@ export const PRODUCTS_QUERY = `
     specs,
     features,
     "brochureUrl": brochurePdf.asset->url,
+    "demoVideo": demoVideo->{
+      _id,
+      title,
+      type,
+      badge,
+      category,
+      duration,
+      desc,
+      poster,
+      "videoFileUrl": videoFile.asset->url,
+      embedUrl,
+      externalUrl
+    },
+    demoVideoUrl,
+    "relatedProducts": relatedProducts[]->{
+      _id,
+      name,
+      "slug": slug.current,
+      shortDescription,
+      primaryImage,
+      specs,
+      features,
+      cardBadgeText,
+      "category": category->{
+        title,
+        "slug": slug.current
+      }
+    },
+    cardBadgeText,
+    availabilityLabel,
+    showcaseBadgeText,
+    showcaseBadgeColor,
     inStock,
     isTrending,
     isNewLaunch,
     isUpcoming,
+    published,
+    seo,
     sortOrder,
     "category": category->{
       _id,
@@ -47,13 +81,17 @@ export const PRODUCTS_QUERY = `
 `;
 
 export const CATEGORIES_QUERY = `
-  *[_type == "productCategory"] | order(coalesce(sortOrder, 9999) asc, title asc) {
+  *[_type == "productCategory" && published != false] | order(coalesce(sortOrder, 9999) asc, title asc) {
     _id,
     title,
     "slug": slug.current,
     description,
     icon,
     coverImage,
+    browseActionLabel,
+    featuredOnHome,
+    published,
+    seo,
     sortOrder
   }
 `;
@@ -96,11 +134,33 @@ function normalizeImageList(primaryImage, rawGallery) {
   };
 }
 
+function normalizeEmbeddedVideo(videoDoc) {
+  if (!videoDoc || typeof videoDoc !== 'object') return null;
+  const type = videoDoc.type === 'local' ? 'local' : 'external';
+  const rawExternal = (videoDoc.embedUrl || videoDoc.externalUrl || '').trim();
+  const src = type === 'local' ? (videoDoc.videoFileUrl || videoDoc.externalUrl || '').trim() : '';
+  if (!rawExternal && !src) return null;
+  return {
+    id: videoDoc._id || '',
+    title: (videoDoc.title || '').trim(),
+    type,
+    badge: (videoDoc.badge || (type === 'external' ? 'VIDEO STREAM' : 'FIELD VAULT')).trim(),
+    category: (videoDoc.category || '').trim(),
+    duration: (videoDoc.duration || '').trim(),
+    desc: (videoDoc.desc || '').trim(),
+    poster: urlForImage(videoDoc.poster) || '',
+    src,
+    embedUrl: rawExternal,
+    externalUrl: (videoDoc.externalUrl || videoDoc.embedUrl || '').trim()
+  };
+}
+
 /**
  * Normalizes a Sanity `productCategory` document into the shape used by ProductsPage filters.
  */
 export function normalizeSanityCategory(cat) {
   if (!cat || typeof cat !== 'object') return null;
+  if (cat.published === false) return null;
   const title = (cat.title || '').trim();
   const slug = (typeof cat.slug === 'string' ? cat.slug : cat.slug?.current || '').trim();
   if (!title && !slug) return null;
@@ -112,6 +172,10 @@ export function normalizeSanityCategory(cat) {
     description: cat.description || '',
     icon: cat.icon || 'Video',
     coverImage: urlForImage(cat.coverImage) || '',
+    imageAlt: (cat.coverImage?.alt || '').trim() || title || slug,
+    browseActionLabel: (cat.browseActionLabel || '').trim() || 'Browse Category',
+    featuredOnHome: cat.featuredOnHome !== false,
+    seo: cat.seo || null,
     sortOrder: typeof cat.sortOrder === 'number' ? cat.sortOrder : 9999,
     _source: 'sanity'
   };
@@ -122,6 +186,7 @@ export function normalizeSanityCategory(cat) {
  */
 export function normalizeSanityProduct(doc) {
   if (!doc || typeof doc !== 'object') return null;
+  if (doc.published === false) return null;
 
   const name = (doc.name || doc.title || '').trim() || 'Untitled Product';
   const slug = (
@@ -150,6 +215,40 @@ export function normalizeSanityProduct(doc) {
   const features = Array.isArray(doc.features)
     ? doc.features.map((f) => (typeof f === 'string' ? f.trim() : '')).filter(Boolean)
     : [];
+  const imageAlt = (doc.primaryImage?.alt || '').trim() || name;
+  const galleryAlts = Array.isArray(doc.gallery)
+    ? doc.gallery.map((img, idx) => (img?.alt || '').trim() || `${name} Image ${idx + 1}`)
+    : [];
+
+  const normalizedRelated = Array.isArray(doc.relatedProducts)
+    ? doc.relatedProducts
+        .filter((rel) => rel && typeof rel === 'object' && (rel.name || rel.slug))
+        .map((rel) => {
+          const relName = (rel.name || '').trim() || 'Hardware System';
+          const relSlug = (typeof rel.slug === 'string' ? rel.slug : rel.slug?.current || rel._id || '').trim();
+          const relImg = urlForImage(rel.primaryImage) || DEFAULT_FALLBACK_IMAGE;
+          return {
+            id: rel._id || relSlug || relName,
+            name: relName,
+            title: relName,
+            slug: relSlug,
+            shortDescription: (rel.shortDescription || '').trim(),
+            image: relImg,
+            thumbnail: relImg,
+            cardBadgeText: (rel.cardBadgeText || '').trim(),
+            category:
+              typeof rel.category === 'object'
+                ? (rel.category?.title || 'Commercial Hardware').trim()
+                : typeof rel.category === 'string'
+                ? rel.category.trim()
+                : 'Commercial Hardware',
+            specs: normalizeSpecs(rel.specs),
+            features: Array.isArray(rel.features)
+              ? rel.features.map((f) => (typeof f === 'string' ? f.trim() : '')).filter(Boolean)
+              : []
+          };
+        })
+    : [];
 
   return {
     id: doc._id || slug || name,
@@ -166,13 +265,23 @@ export function normalizeSanityProduct(doc) {
     image: primary || DEFAULT_FALLBACK_IMAGE,
     thumbnail: primary || DEFAULT_FALLBACK_IMAGE,
     gallery: gallery.length > 0 ? gallery : [primary || DEFAULT_FALLBACK_IMAGE],
+    imageAlt,
+    galleryAlts,
     hasCmsImage: Boolean(primary || gallery.length > 0),
     brochureUrl: doc.brochureUrl || DEFAULT_CATALOGUE_PDF,
+    demoVideo: normalizeEmbeddedVideo(doc.demoVideo),
+    demoVideoUrl: (doc.demoVideoUrl || '').trim(),
+    relatedProducts: normalizedRelated,
+    cardBadgeText: (doc.cardBadgeText || '').trim(),
+    availabilityLabel: (doc.availabilityLabel || '').trim(),
+    showcaseBadgeText: (doc.showcaseBadgeText || '').trim(),
+    showcaseBadgeColor: (doc.showcaseBadgeColor || '').trim(),
     pricingType: 'Place an Order / Dealer Pricing',
     inStock: doc.inStock !== false,
     isTrending: Boolean(doc.isTrending),
     isNewLaunch: Boolean(doc.isNewLaunch),
     isUpcoming: Boolean(doc.isUpcoming),
+    seo: doc.seo || null,
     sortOrder: typeof doc.sortOrder === 'number' ? doc.sortOrder : 9999,
     _source: 'sanity'
   };
@@ -180,16 +289,16 @@ export function normalizeSanityProduct(doc) {
 
 /**
  * Merges normalized Sanity products with local fallback `products.json`.
- * - Empty or unavailable Sanity data leaves local fallback untouched.
+ * - Empty CMS response when strictCms is true renders clean empty list; when offline/error uses local fallback.
  * - Matching slugs in Sanity override local records while preserving local images if omitted in CMS.
- * - New Sanity products appear alongside preserved local catalog entries.
  */
-export function mergeProducts(cmsProducts = [], fallbackProducts = fallbackProductsData) {
+export function mergeProducts(cmsProducts = [], fallbackProducts = fallbackProductsData, options = {}) {
+  const { strictCms = false } = options || {};
   const localList = Array.isArray(fallbackProducts) ? fallbackProducts : [];
   const remoteList = Array.isArray(cmsProducts) ? cmsProducts.filter(Boolean) : [];
 
   if (remoteList.length === 0) {
-    return localList;
+    return strictCms ? [] : localList;
   }
 
   const localBySlug = new Map();
@@ -208,6 +317,15 @@ export function mergeProducts(cmsProducts = [], fallbackProducts = fallbackProdu
     }
 
     matchedLocalSlugs.add(slugKey);
+    if (strictCms) {
+      return {
+        ...cmsItem,
+        image: cmsItem.hasCmsImage ? cmsItem.image : (localMatch.image || cmsItem.image),
+        thumbnail: cmsItem.hasCmsImage ? cmsItem.thumbnail : (localMatch.thumbnail || localMatch.image || cmsItem.thumbnail),
+        gallery: cmsItem.hasCmsImage ? cmsItem.gallery : (localMatch.gallery || cmsItem.gallery)
+      };
+    }
+
     return {
       ...localMatch,
       ...cmsItem,
@@ -218,6 +336,10 @@ export function mergeProducts(cmsProducts = [], fallbackProducts = fallbackProdu
       gallery: cmsItem.hasCmsImage ? cmsItem.gallery : (localMatch.gallery || cmsItem.gallery)
     };
   });
+
+  if (strictCms) {
+    return mergedRemote;
+  }
 
   const remainingLocal = localList.filter((item) => {
     const slugKey = String(item?.slug || '').toLowerCase();
@@ -230,11 +352,18 @@ export function mergeProducts(cmsProducts = [], fallbackProducts = fallbackProdu
 /**
  * Merges Sanity product categories with the default route-compatible filter tabs.
  */
-export function mergeCategories(cmsCategories = [], defaultFilters = DEFAULT_CATEGORY_FILTERS) {
+export function mergeCategories(cmsCategories = [], defaultFilters = DEFAULT_CATEGORY_FILTERS, options = {}) {
+  const { strictCms = false } = options || {};
   const baseFilters = Array.isArray(defaultFilters) ? defaultFilters : [];
+  const allTab = baseFilters.find((f) => f.id === 'all') || { id: 'all', label: 'All Products', query: '' };
   const remoteCategories = Array.isArray(cmsCategories) ? cmsCategories.filter(Boolean) : [];
+
   if (remoteCategories.length === 0) {
-    return baseFilters;
+    return strictCms ? [allTab] : baseFilters;
+  }
+
+  if (strictCms) {
+    return [allTab, ...remoteCategories];
   }
 
   const knownLabels = new Set(baseFilters.map((f) => f.label.toLowerCase()));
@@ -251,30 +380,21 @@ export function mergeCategories(cmsCategories = [], defaultFilters = DEFAULT_CAT
 
 /**
  * Builds HomePage showcase card items for `trending`, `new-launch`, or `upcoming`.
- * Sanity products flagged for that showcase override matching local slugs and lead the grid,
- * while local fallback cards keep the 3-card layout intact if fewer than 3 CMS items are flagged.
+ * Supports explicit Studio references (`manualProducts`), flagged Sanity `product` docs,
+ * and clean strict-CMS vs offline local fallback handling.
  */
 export function buildShowcaseProducts(
   products = [],
   fallbackList = [],
   flagName,
   defaultBadge,
-  defaultBadgeColor
+  defaultBadgeColor,
+  options = {}
 ) {
-  const cmsFlagged = (Array.isArray(products) ? products : []).filter(
-    (p) => p?._source === 'sanity' && Boolean(p[flagName])
-  );
+  const { strictCms = false, manualProducts = [], limit = 3 } = options || {};
+  const safeLimit = Number.isFinite(Number(limit)) && Number(limit) > 0 ? Math.min(12, Math.round(Number(limit))) : 3;
 
-  if (cmsFlagged.length === 0) {
-    return fallbackList;
-  }
-
-  const fallbackBySlug = new Map(
-    (fallbackList || []).map((item) => [String(item.slug || '').toLowerCase(), item])
-  );
-
-  const mappedCms = cmsFlagged.map((p) => {
-    const fallbackMatch = fallbackBySlug.get(String(p.slug || '').toLowerCase());
+  const mapProductToCard = (p, fallbackMatch) => {
     const specBullets =
       p.features && p.features.length > 0
         ? p.features.slice(0, 4)
@@ -286,22 +406,51 @@ export function buildShowcaseProducts(
       id: p.id,
       title: p.title || p.name,
       category: p.category,
-      badge: fallbackMatch?.badge || defaultBadge,
-      badgeColor: fallbackMatch?.badgeColor || defaultBadgeColor,
+      badge: p.showcaseBadgeText || fallbackMatch?.badge || defaultBadge,
+      badgeColor: p.showcaseBadgeColor || fallbackMatch?.badgeColor || defaultBadgeColor,
       image: p.image,
+      imageAlt: p.imageAlt || p.title || p.name,
       slug: p.slug,
       specs: specBullets.length > 0 ? specBullets : (fallbackMatch?.specs || []),
       desc: p.shortDescription || p.fullDescription || fallbackMatch?.desc || ''
     };
-  });
+  };
+
+  const fallbackBySlug = new Map(
+    (fallbackList || []).map((item) => [String(item.slug || '').toLowerCase(), item])
+  );
+
+  if (Array.isArray(manualProducts) && manualProducts.length > 0) {
+    return manualProducts
+      .map((raw) => (raw?._source === 'sanity' ? raw : normalizeSanityProduct(raw)))
+      .filter(Boolean)
+      .slice(0, safeLimit)
+      .map((p) => mapProductToCard(p, fallbackBySlug.get(String(p.slug || '').toLowerCase())));
+  }
+
+  const cmsFlagged = (Array.isArray(products) ? products : []).filter(
+    (p) => p?._source === 'sanity' && Boolean(p[flagName])
+  );
+
+  if (cmsFlagged.length === 0) {
+    return strictCms ? [] : (fallbackList || []).slice(0, safeLimit);
+  }
+
+  const mappedCms = cmsFlagged.map((p) =>
+    mapProductToCard(p, fallbackBySlug.get(String(p.slug || '').toLowerCase()))
+  );
+
+  if (strictCms) {
+    return mappedCms.slice(0, safeLimit);
+  }
 
   const cmsSlugs = new Set(mappedCms.map((item) => String(item.slug || '').toLowerCase()));
   const remainingFallback = (fallbackList || []).filter(
     (item) => !cmsSlugs.has(String(item.slug || '').toLowerCase())
   );
 
-  const targetLength = Math.max(fallbackList?.length || 3, mappedCms.length);
-  return [...mappedCms, ...remainingFallback].slice(0, targetLength);
+  const targetLength = Math.max(Math.min(fallbackList?.length || safeLimit, safeLimit), mappedCms.length);
+  return [...mappedCms, ...remainingFallback].slice(0, Math.min(safeLimit, targetLength));
 }
 
 let inFlightCatalogPromise = null;
@@ -319,6 +468,20 @@ if (typeof window !== 'undefined') {
   window.addEventListener('mb-preview-changed', clearCatalogCache);
 }
 
+export function findProductByIdentifier(products = [], productId = '') {
+  if (!Array.isArray(products) || !productId) return null;
+  const target = String(productId).trim().toLowerCase();
+  if (!target) return null;
+  return (
+    products.find(
+      (p) =>
+        p &&
+        (String(p.slug || '').trim().toLowerCase() === target ||
+          String(p.id || '').trim().toLowerCase() === target)
+    ) || null
+  );
+}
+
 /**
  * Fetches published products & categories from Sanity and safely merges with local fallback data.
  */
@@ -333,24 +496,28 @@ export async function fetchCatalogFromCms({ forceRefresh = false } = {}) {
   }
 
   inFlightCatalogPromise = (async () => {
-    const [rawProducts, rawCategories] = await Promise.all([
-      safeFetchCms(PRODUCTS_QUERY, {}, [], { resource: 'products' }),
-      safeFetchCms(CATEGORIES_QUERY, {}, [], { resource: 'categories' })
+    const [productsRes, categoriesRes] = await Promise.all([
+      safeFetchCmsWithStatus(PRODUCTS_QUERY, {}, [], { resource: 'products' }),
+      safeFetchCmsWithStatus(CATEGORIES_QUERY, {}, [], { resource: 'categories' })
     ]);
 
-    const normalizedProducts = Array.isArray(rawProducts)
-      ? rawProducts.map(normalizeSanityProduct).filter(Boolean)
+    const normalizedProducts = Array.isArray(productsRes.data)
+      ? productsRes.data.map(normalizeSanityProduct).filter(Boolean)
       : [];
-    const normalizedCategories = Array.isArray(rawCategories)
-      ? rawCategories.map(normalizeSanityCategory).filter(Boolean)
+    const normalizedCategories = Array.isArray(categoriesRes.data)
+      ? categoriesRes.data.map(normalizeSanityCategory).filter(Boolean)
       : [];
 
+    const cmsActive = Boolean(productsRes.ok || categoriesRes.ok);
+    const strictProducts = cmsActive && productsRes.ok;
+    const strictCategories = cmsActive && categoriesRes.ok;
+
     const snapshot = {
-      products: mergeProducts(normalizedProducts, fallbackProductsData),
-      categories: mergeCategories(normalizedCategories, DEFAULT_CATEGORY_FILTERS),
+      products: mergeProducts(normalizedProducts, fallbackProductsData, { strictCms: strictProducts }),
+      categories: mergeCategories(normalizedCategories, DEFAULT_CATEGORY_FILTERS, { strictCms: strictCategories }),
       cmsProductCount: normalizedProducts.length,
       cmsCategoryCount: normalizedCategories.length,
-      cmsActive: normalizedProducts.length > 0 || normalizedCategories.length > 0
+      cmsActive
     };
 
     cachedCatalogSnapshot = snapshot;

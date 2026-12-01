@@ -63,7 +63,14 @@ export default defineType({
       name: 'poster',
       title: 'Thumbnail Poster Image',
       type: 'image',
-      options: { hotspot: true }
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string'
+        })
+      ]
     }),
     defineField({
       name: 'videoFile',
@@ -90,6 +97,18 @@ export default defineType({
       of: [{ type: 'string' }]
     }),
     defineField({
+      name: 'featuredOnHome',
+      title: 'Show in Homepage Video Showcase',
+      type: 'boolean',
+      initialValue: true
+    }),
+    defineField({
+      name: 'published',
+      title: 'Published on Website',
+      type: 'boolean',
+      initialValue: true
+    }),
+    defineField({
       name: 'sortOrder',
       title: 'Display Sort Order',
       type: 'number',
@@ -107,7 +126,16 @@ export default defineType({
     select: {
       title: 'title',
       subtitle: 'category',
+      published: 'published',
       media: 'poster'
+    },
+    prepare({ title, subtitle, published, media }) {
+      const status = published === false ? 'Hidden' : 'Published';
+      return {
+        title: title || 'Video Demonstration',
+        subtitle: `${subtitle || 'Video Vault'} • ${status}`,
+        media
+      };
     }
   }
 });

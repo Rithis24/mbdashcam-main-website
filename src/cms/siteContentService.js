@@ -57,11 +57,27 @@ export const SITE_SETTINGS_QUERY = `
     legalEntity,
     tagline,
     operatingSince,
+    website,
+    portalWebsite,
     logo,
     logoIcon,
+    footerLogo,
+    aboutHeroImage,
+    "defaultCatalogDocument": defaultCatalogDocument->{
+      _id,
+      title,
+      "fileUrl": coalesce(file.asset->url, externalUrl)
+    },
+    defaultCatalogUrl,
+    announcementBar,
     contact,
     headquarters,
+    locations,
     homepageQuickLinks,
+    headerSettings,
+    footerSettings,
+    orderModalSettings,
+    utilityLabels,
     seoDefaults
   }
 `;
@@ -86,7 +102,7 @@ export const TESTIMONIALS_QUERY = `
 `;
 
 export const CHANNEL_PARTNERS_QUERY = `
-  *[_type == "channelPartner"] | order(coalesce(sortOrder, 9999) asc, name asc) {
+  *[_type == "channelPartner" && published != false] | order(coalesce(sortOrder, 9999) asc, name asc) {
     _id,
     name,
     category,
@@ -94,19 +110,23 @@ export const CHANNEL_PARTNERS_QUERY = `
     description,
     logo,
     websiteUrl,
+    published,
     sortOrder
   }
 `;
 
 export const CERTIFICATES_QUERY = `
-  *[_type == "certificate"] | order(coalesce(sortOrder, 9999) asc, title asc) {
+  *[_type == "certificate" && published != false] | order(coalesce(sortOrder, 9999) asc, title asc) {
     _id,
     title,
     issuingAuthority,
     badgeImage,
     "documentUrl": documentPdf.asset->url,
     registrationNumber,
+    issueDate,
+    expiryDate,
     description,
+    published,
     sortOrder
   }
 `;
@@ -228,7 +248,29 @@ export function normalizeSiteSettings(doc, fallback = siteConfig) {
   if (!doc || typeof doc !== 'object') {
     return {
       ...fallback,
-      homepageQuickLinks: []
+      homepageQuickLinks: [],
+      socialLinks: [],
+      announcementBar: { enabled: false, text: '', linkLabel: '', linkUrl: '' },
+      headerSettings: {
+        showCatalogButton: true,
+        catalogButtonText: 'Catalog',
+        catalogButtonUrl: '',
+        showQuoteButton: true,
+        quoteButtonText: 'Get Quote',
+        mobileQuoteButtonText: 'Request Fleet Quotation',
+        mobileCatalogButtonText: 'Download Master Catalogue (PDF)',
+        navItems: []
+      },
+      footerSettings: {
+        summaryText: '',
+        accreditationBadges: [],
+        columns: [],
+        supportColumnTitle: 'Corporate & Support',
+        legalLinks: [],
+        copyrightText: ''
+      },
+      orderModalSettings: {},
+      utilityLabels: {}
     };
   }
 
@@ -249,7 +291,9 @@ export function normalizeSiteSettings(doc, fallback = siteConfig) {
     primaryEmail: salesEmail,
     corporateEmail: supportEmail,
     businessHours: pickNonEmpty(cmsContact.businessHours, fallback.contact.businessHours),
-    emergencySupport: pickNonEmpty(cmsContact.emergencySupport, fallback.contact.emergencySupport)
+    emergencySupport: pickNonEmpty(cmsContact.emergencySupport, fallback.contact.emergencySupport),
+    whatsappUrl: sanitizeQuickLinkUrl(cmsContact.whatsappUrl || ''),
+    whatsappLabel: pickNonEmpty(cmsContact.whatsappLabel, 'WhatsApp Fleet Desk')
   };
 
   const fallbackHq = fallback.locations?.[0] || {};
@@ -266,12 +310,73 @@ export function normalizeSiteSettings(doc, fallback = siteConfig) {
     googleMapsEmbedUrl: pickNonEmpty(cmsHq.googleMapsUrl, fallbackHq.googleMapsEmbedUrl)
   };
 
-  // Always preserve regional locations (e.g., Chennai) alongside Headquarters
-  const regionalLocations = Array.isArray(fallback.locations) ? fallback.locations.slice(1) : [];
+  const cmsExtraLocations = Array.isArray(doc.locations)
+    ? doc.locations
+        .filter((l) => l && l.enabled !== false && (l.address || l.city || l.title))
+        .map((l) => ({
+          title: (l.title || 'Regional Operations Base').trim(),
+          address: (l.address || '').trim(),
+          city: (l.city || '').trim(),
+          district: (l.district || '').trim(),
+          state: (l.state || '').trim(),
+          pincode: (l.pincode || '').trim(),
+          country: (l.country || 'India').trim(),
+          googleMapsEmbedUrl: (l.googleMapsUrl || '').trim(),
+          sortOrder: typeof l.sortOrder === 'number' ? l.sortOrder : 999
+        }))
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+    : [];
+
+  // Preserve verified regional base alongside HQ until overridden in CMS locations[]
+  const regionalLocations =
+    cmsExtraLocations.length > 0
+      ? cmsExtraLocations
+      : Array.isArray(fallback.locations)
+        ? fallback.locations.slice(1)
+        : [];
 
   const customLogo = urlForImage(doc.logo);
   const customLogoIcon = urlForImage(doc.logoIcon);
+  const customFooterLogo = urlForImage(doc.footerLogo);
+  const customAboutHeroImage = urlForImage(doc.aboutHeroImage);
   const legalEntity = pickNonEmpty(doc.legalEntity, fallback.legalEntity);
+
+  const defaultCatalogUrl =
+    sanitizeQuickLinkUrl(doc.defaultCatalogUrl || '') ||
+    (typeof doc.defaultCatalogDocument?.fileUrl === 'string' ? doc.defaultCatalogDocument.fileUrl.trim() : '') ||
+    '/assets/docs/MB-Catalogue.pdf';
+
+  const rawHeader = doc.headerSettings && typeof doc.headerSettings === 'object' ? doc.headerSettings : {};
+  const headerNavItems = Array.isArray(rawHeader.navItems)
+    ? rawHeader.navItems
+        .filter((item) => item && item.enabled !== false && item.label)
+        .map((item, idx) => ({
+          label: item.label.trim(),
+          path: (item.path || '/').trim(),
+          sortOrder: typeof item.sortOrder === 'number' ? item.sortOrder : idx,
+          dropdownEyebrow: (item.dropdownEyebrow || '').trim(),
+          dropdownViewAllText: (item.dropdownViewAllText || '').trim(),
+          dropdownViewAllPath: (item.dropdownViewAllPath || '').trim(),
+          dropdownItems: Array.isArray(item.dropdownItems)
+            ? item.dropdownItems
+                .filter((sub) => sub && sub.enabled !== false && sub.label)
+                .map((sub, sIdx) => ({
+                  label: sub.label.trim(),
+                  path: (sub.path || '/').trim(),
+                  desc: (sub.desc || '').trim(),
+                  icon: (sub.icon || 'Video').trim(),
+                  sortOrder: typeof sub.sortOrder === 'number' ? sub.sortOrder : sIdx
+                }))
+                .sort((a, b) => a.sortOrder - b.sortOrder)
+            : []
+        }))
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+    : [];
+
+  const rawFooter = doc.footerSettings && typeof doc.footerSettings === 'object' ? doc.footerSettings : {};
+  const rawModal = doc.orderModalSettings && typeof doc.orderModalSettings === 'object' ? doc.orderModalSettings : {};
+  const rawUtils = doc.utilityLabels && typeof doc.utilityLabels === 'object' ? doc.utilityLabels : {};
+  const rawAnnouncement = doc.announcementBar && typeof doc.announcementBar === 'object' ? doc.announcementBar : {};
 
   return {
     ...fallback,
@@ -280,20 +385,113 @@ export function normalizeSiteSettings(doc, fallback = siteConfig) {
     parentUnit: extractParentUnit(legalEntity, fallback.parentUnit),
     tagline: pickNonEmpty(doc.tagline, fallback.tagline),
     operatingSince: pickNonEmpty(doc.operatingSince, fallback.operatingSince),
+    website: pickNonEmpty(doc.website, fallback.website),
+    portalWebsite: pickNonEmpty(doc.portalWebsite, fallback.portalWebsite),
     contact,
     locations: [mergedHq, ...regionalLocations],
     homepageQuickLinks: normalizeHomepageQuickLinks(doc.homepageQuickLinks),
+    defaultCatalogUrl,
+    announcementBar: {
+      enabled: rawAnnouncement.enabled === true && Boolean(rawAnnouncement.text?.trim()),
+      text: (rawAnnouncement.text || '').trim(),
+      linkLabel: (rawAnnouncement.linkLabel || '').trim(),
+      linkUrl: sanitizeQuickLinkUrl(rawAnnouncement.linkUrl || '')
+    },
+    headerSettings: {
+      showCatalogButton: rawHeader.showCatalogButton !== false,
+      catalogButtonText: pickNonEmpty(rawHeader.catalogButtonText, 'Catalog'),
+      catalogButtonUrl: sanitizeQuickLinkUrl(rawHeader.catalogButtonUrl || '') || defaultCatalogUrl,
+      showQuoteButton: rawHeader.showQuoteButton !== false,
+      quoteButtonText: pickNonEmpty(rawHeader.quoteButtonText, 'Get Quote'),
+      mobileQuoteButtonText: pickNonEmpty(rawHeader.mobileQuoteButtonText, 'Request Fleet Quotation'),
+      mobileCatalogButtonText: pickNonEmpty(rawHeader.mobileCatalogButtonText, 'Download Master Catalogue (PDF)'),
+      navItems: headerNavItems
+    },
+    footerSettings: {
+      summaryText: (rawFooter.summaryText || '').trim(),
+      accreditationBadges: Array.isArray(rawFooter.accreditationBadges)
+        ? rawFooter.accreditationBadges
+            .filter((b) => b && b.enabled !== false && b.label)
+            .map((b) => b.label.trim())
+        : [],
+      columns: Array.isArray(rawFooter.columns)
+        ? rawFooter.columns
+            .filter((col) => col && col.enabled !== false && col.title)
+            .map((col) => ({
+              title: col.title.trim(),
+              links: Array.isArray(col.links)
+                ? col.links
+                    .filter((lnk) => lnk && lnk.enabled !== false && lnk.label)
+                    .map((lnk) => ({
+                      label: lnk.label.trim(),
+                      path: (lnk.path || '/').trim(),
+                      isOrderAction: lnk.isOrderAction === true
+                    }))
+                : []
+            }))
+        : [],
+      supportColumnTitle: pickNonEmpty(rawFooter.supportColumnTitle, 'Corporate & Support'),
+      socialLinks: Array.isArray(rawFooter.socialLinks)
+        ? rawFooter.socialLinks
+            .filter((s) => s && s.enabled !== false && sanitizeQuickLinkUrl(s.url))
+            .map((s) => ({
+              platform: (s.platform || '').trim(),
+              label: (s.label || s.platform || 'Link').trim(),
+              url: sanitizeQuickLinkUrl(s.url),
+              icon: (s.icon || 'Globe').trim()
+            }))
+        : [],
+      legalLinks: Array.isArray(rawFooter.legalLinks)
+        ? rawFooter.legalLinks
+            .filter((lnk) => lnk && lnk.enabled !== false && lnk.label)
+            .map((lnk) => ({
+              label: lnk.label.trim(),
+              path: (lnk.path || '/').trim()
+            }))
+        : [],
+      copyrightText: (rawFooter.copyrightText || '').trim()
+    },
+    orderModalSettings: {
+      title: pickNonEmpty(rawModal.title, ''),
+      subtitle: pickNonEmpty(rawModal.subtitle, ''),
+      submitButtonText: pickNonEmpty(rawModal.submitButtonText, ''),
+      successTitle: pickNonEmpty(rawModal.successTitle, ''),
+      successMessage: pickNonEmpty(rawModal.successMessage, ''),
+      quantityOptions: Array.isArray(rawModal.quantityOptions)
+        ? rawModal.quantityOptions.map((o) => String(o || '').trim()).filter(Boolean)
+        : [],
+      vehicleTypes: Array.isArray(rawModal.vehicleTypes)
+        ? rawModal.vehicleTypes.map((o) => String(o || '').trim()).filter(Boolean)
+        : []
+    },
+    utilityLabels: {
+      searchProductsPlaceholder: pickNonEmpty(rawUtils.searchProductsPlaceholder, ''),
+      noProductsText: pickNonEmpty(rawUtils.noProductsText, ''),
+      noSearchResultsText: pickNonEmpty(rawUtils.noSearchResultsText, ''),
+      notFoundTitle: pickNonEmpty(rawUtils.notFoundTitle, ''),
+      notFoundDescription: pickNonEmpty(rawUtils.notFoundDescription, '')
+    },
     branding: {
       ...fallback.branding,
       logo: customLogo || fallback.branding.logo,
       logoIcon: customLogoIcon || fallback.branding.logoIcon,
+      footerLogo: customFooterLogo || customLogoIcon || '',
+      aboutHeroImage: customAboutHeroImage || fallback.branding.aboutHeroImage,
       customLogo: customLogo || '',
-      customLogoIcon: customLogoIcon || ''
+      customLogoIcon: customLogoIcon || '',
+      logoAlt: (typeof doc.logo?.alt === 'string' && doc.logo.alt.trim()) || pickNonEmpty(doc.companyName, fallback.companyName),
+      logoIconAlt: (typeof doc.logoIcon?.alt === 'string' && doc.logoIcon.alt.trim()) || pickNonEmpty(doc.companyName, fallback.companyName),
+      aboutHeroImageAlt: (typeof doc.aboutHeroImage?.alt === 'string' && doc.aboutHeroImage.alt.trim()) || ''
     },
     seoDefaults: {
       defaultTitle: pickNonEmpty(doc.seoDefaults?.defaultTitle, ''),
       defaultDescription: pickNonEmpty(doc.seoDefaults?.defaultDescription, ''),
-      ogImage: urlForImage(doc.seoDefaults?.ogImage) || ''
+      defaultKeywords: pickNonEmpty(doc.seoDefaults?.defaultKeywords, ''),
+      canonicalBaseUrl: sanitizeQuickLinkUrl(doc.seoDefaults?.canonicalBaseUrl || '') || 'https://www.mbdashcam.com',
+      ogTitle: pickNonEmpty(doc.seoDefaults?.ogTitle, ''),
+      ogDescription: pickNonEmpty(doc.seoDefaults?.ogDescription, ''),
+      ogImage: urlForImage(doc.seoDefaults?.ogImage) || '',
+      ogImageAlt: (typeof doc.seoDefaults?.ogImage?.alt === 'string' && doc.seoDefaults.ogImage.alt.trim()) || ''
     },
     _source: 'sanity'
   };
@@ -387,14 +585,17 @@ export function mergeTestimonials(cmsItems = [], fallbackList = siteConfig.testi
  */
 export function normalizeSanityPartner(doc) {
   if (!doc || typeof doc !== 'object') return null;
+  if (doc.published === false) return null;
   const name = typeof doc.name === 'string' ? doc.name.trim() : '';
   if (!name) return null;
 
   const logoUrl = urlForImage(doc.logo);
+  const logoAlt = (doc.logo?.alt || '').trim() || `${name} Partner Logo`;
   return {
     id: doc._id || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     name,
     logo: logoUrl || '',
+    logoAlt,
     category: (doc.category || '').trim(),
     subtitle: (doc.subtitle || doc.category || 'OEM Partner').trim(),
     desc: (doc.description || '').trim(),
@@ -447,11 +648,13 @@ export function mergeChannelPartners(cmsItems = [], fallbackList = siteConfig.ch
  */
 export function normalizeSanityCertificate(doc) {
   if (!doc || typeof doc !== 'object') return null;
+  if (doc.published === false) return null;
   const title = typeof doc.title === 'string' ? doc.title.trim() : '';
   if (!title) return null;
 
   const badgeSrc = urlForImage(doc.badgeImage) || '';
   const authority = (doc.issuingAuthority || '').trim();
+  const explicitAlt = (doc.badgeImage?.alt || '').trim();
 
   return {
     id: doc._id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -459,11 +662,13 @@ export function normalizeSanityCertificate(doc) {
     title,
     src: badgeSrc,
     image: badgeSrc,
-    alt: authority ? `${title} — ${authority}` : title,
+    alt: explicitAlt || (authority ? `${title} — ${authority}` : title),
     badge: authority || 'Accredited Certification',
     issuingAuthority: authority,
     certNumber: (doc.registrationNumber || '').trim(),
     registrationNumber: (doc.registrationNumber || '').trim(),
+    issueDate: (doc.issueDate || '').trim(),
+    expiryDate: (doc.expiryDate || '').trim(),
     description: (doc.description || '').trim(),
     documentUrl: (doc.documentUrl || '').trim(),
     sortOrder: typeof doc.sortOrder === 'number' ? doc.sortOrder : 9999,

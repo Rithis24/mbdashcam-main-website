@@ -20,6 +20,7 @@ const expectedTypes = [
   'faqItem',
   'photoGalleryItem',
   'corporateEvent',
+  'applicationCase',
   'heroSliderSection',
   'aboutSection',
   'whyChooseUsSection',
@@ -32,7 +33,13 @@ const expectedTypes = [
   'b2bCtaSection',
   'applicationsSection',
   'downloadsSection',
-  'faqSection'
+  'faqSection',
+  'pageBannerSection',
+  'statsBandSection',
+  'pillarsGridSection',
+  'ctaBannerSection',
+  'warrantyPolicySection',
+  'contactSection'
 ];
 
 let allValid = true;

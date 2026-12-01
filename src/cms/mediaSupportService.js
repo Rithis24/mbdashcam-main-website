@@ -371,19 +371,26 @@ export const DEFAULT_FAQ_ITEMS = [
 ];
 
 export const DOWNLOADS_QUERY = `
-  *[_type == "downloadItem"] | order(_createdAt desc) {
+  *[_type == "downloadItem" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
     _id,
     title,
     category,
-    "fileUrl": file.asset->url,
+    "fileUrl": coalesce(file.asset->url, externalUrl),
+    externalUrl,
+    badge,
+    badgeColor,
+    formatLabel,
     fileSize,
     description,
-    version
+    highlights,
+    version,
+    published,
+    sortOrder
   }
 `;
 
 export const VIDEOS_QUERY = `
-  *[_type == "videoRecord"] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
+  *[_type == "videoRecord" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
     _id,
     title,
     type,
@@ -398,16 +405,19 @@ export const VIDEOS_QUERY = `
     embedUrl,
     externalUrl,
     keyPoints,
+    featuredOnHome,
+    published,
     sortOrder
   }
 `;
 
 export const FAQS_QUERY = `
-  *[_type == "faqItem"] | order(coalesce(sortOrder, 9999) asc, _createdAt asc) {
+  *[_type == "faqItem" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt asc) {
     _id,
     question,
     category,
     answer,
+    published,
     sortOrder
   }
 `;
@@ -449,27 +459,33 @@ function getDownloadBadgeStyle(category, format, version) {
  */
 export function normalizeSanityDownload(doc) {
   if (!doc || typeof doc !== 'object') return null;
+  if (doc.published === false) return null;
   const title = typeof doc.title === 'string' ? doc.title.trim() : '';
   if (!title) return null;
 
-  const fileUrl = typeof doc.fileUrl === 'string' ? doc.fileUrl.trim() : '';
+  const fileUrl = typeof doc.fileUrl === 'string' && doc.fileUrl.trim()
+    ? doc.fileUrl.trim()
+    : (typeof doc.externalUrl === 'string' ? doc.externalUrl.trim() : '');
   const category = (doc.category || 'catalogue').trim();
-  const format = deriveFileFormat(fileUrl);
+  const format = (typeof doc.formatLabel === 'string' && doc.formatLabel.trim()) || deriveFileFormat(fileUrl);
   const version = typeof doc.version === 'string' ? doc.version.trim() : '';
-  const { badge, badgeColor } = getDownloadBadgeStyle(category, format, version);
+  const styleDefaults = getDownloadBadgeStyle(category, format, version);
 
   return {
     id: doc._id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     title,
     category,
-    badge,
-    badgeColor,
+    badge: (typeof doc.badge === 'string' && doc.badge.trim()) || styleDefaults.badge,
+    badgeColor: (typeof doc.badgeColor === 'string' && doc.badgeColor.trim()) || styleDefaults.badgeColor,
     format,
     fileSize: (doc.fileSize || version || 'Official Document').trim(),
     fileUrl,
     desc: (doc.description || '').trim(),
-    highlights: [],
+    highlights: Array.isArray(doc.highlights)
+      ? doc.highlights.map((h) => (typeof h === 'string' ? h.trim() : '')).filter(Boolean)
+      : [],
     version,
+    sortOrder: typeof doc.sortOrder === 'number' && !Number.isNaN(doc.sortOrder) ? doc.sortOrder : 9999,
     _source: 'sanity'
   };
 }
@@ -557,6 +573,7 @@ function deriveVideoFilterCategory(categoryText) {
  */
 export function normalizeSanityVideo(doc) {
   if (!doc || typeof doc !== 'object') return null;
+  if (doc.published === false) return null;
   const title = typeof doc.title === 'string' ? doc.title.trim() : '';
   if (!title) return null;
 
@@ -565,6 +582,7 @@ export function normalizeSanityVideo(doc) {
   const externalUrl = (doc.externalUrl || doc.embedUrl || '').trim();
   const src = type === 'local' ? (doc.videoFileUrl || doc.externalUrl || '').trim() : '';
   const poster = urlForImage(doc.poster) || '';
+  const posterAlt = (doc.poster?.alt || '').trim() || `${title} Video Preview`;
   const category = (doc.category || 'Product Demonstration').trim();
 
   return {
@@ -578,6 +596,7 @@ export function normalizeSanityVideo(doc) {
     streamType: type === 'external' ? 'YouTube Stream' : 'Self-Hosted Vault',
     resolution: (doc.resolution || '1080P Full HD').trim(),
     poster,
+    posterAlt,
     src,
     embedUrl: rawEmbed,
     externalUrl,
@@ -586,6 +605,7 @@ export function normalizeSanityVideo(doc) {
     keyPoints: Array.isArray(doc.keyPoints)
       ? doc.keyPoints.map((kp) => (typeof kp === 'string' ? kp.trim() : '')).filter(Boolean)
       : [],
+    featuredOnHome: doc.featuredOnHome !== false,
     sortOrder: typeof doc.sortOrder === 'number' ? doc.sortOrder : 9999,
     _source: 'sanity'
   };
@@ -654,6 +674,7 @@ export function mergeVideos(cmsItems = [], fallbackList = DEFAULT_VIDEO_GALLERY,
  */
 export function normalizeSanityFaq(doc) {
   if (!doc || typeof doc !== 'object') return null;
+  if (doc.published === false) return null;
   const question = typeof doc.question === 'string' ? doc.question.trim() : '';
   const answer = typeof doc.answer === 'string' ? doc.answer.trim() : '';
   if (!question || !answer) return null;
@@ -761,11 +782,13 @@ export async function fetchMediaSupportFromCms({ forceRefresh = false } = {}) {
     const strictVideos = cmsActive && videosRes.ok;
     const strictFaqs = cmsActive && faqsRes.ok;
 
+    const featuredShowcaseVideos = normalizedVideos.filter((v) => v.featuredOnHome !== false);
+
     const snapshot = {
       downloads: mergeDownloads(normalizedDownloads, DEFAULT_DOWNLOAD_DOCUMENTS, { strictCms: strictDownloads }),
       videos: mergeVideos(normalizedVideos, DEFAULT_VIDEO_GALLERY, { strictCms: strictVideos }),
       galleryPlaylist: mergeVideos(normalizedVideos, DEFAULT_GALLERY_PLAYLIST, { strictCms: strictVideos }),
-      showcaseVideos: mergeVideos(normalizedVideos, DEFAULT_SHOWCASE_VIDEOS, { strictCms: strictVideos }),
+      showcaseVideos: mergeVideos(featuredShowcaseVideos, DEFAULT_SHOWCASE_VIDEOS, { strictCms: strictVideos }),
       faqs: mergeFaqs(normalizedFaqs, DEFAULT_FAQ_ITEMS, { strictCms: strictFaqs }),
       cmsActive
     };

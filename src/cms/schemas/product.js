@@ -48,13 +48,32 @@ export default defineType({
       title: 'Primary 3D Studio Render Image',
       type: 'image',
       options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string'
+        })
+      ],
       validation: (Rule) => Rule.required()
     }),
     defineField({
       name: 'gallery',
       title: 'Multi-Angle 3D & Hardware Gallery',
       type: 'array',
-      of: [{ type: 'image', options: { hotspot: true } }]
+      of: [
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alternative Text',
+              type: 'string'
+            })
+          ]
+        }
+      ]
     }),
     defineField({
       name: 'specs',
@@ -83,6 +102,47 @@ export default defineType({
       options: { accept: 'application/pdf' }
     }),
     defineField({
+      name: 'demoVideo',
+      title: 'Linked Demonstration Video (Video Vault)',
+      type: 'reference',
+      to: [{ type: 'videoRecord' }],
+      description: 'Optional Video Vault record shown on this product detail page.'
+    }),
+    defineField({
+      name: 'demoVideoUrl',
+      title: 'Direct Demo Video URL (Optional Override)',
+      type: 'url'
+    }),
+    defineField({
+      name: 'relatedProducts',
+      title: 'Related Commercial Products (Optional Override)',
+      type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'product' }] }],
+      description: 'Optional curated related products. Leave blank to auto-display products from the same category.'
+    }),
+    defineField({
+      name: 'cardBadgeText',
+      title: 'Product Card Right Tag (Optional)',
+      type: 'string',
+      description: 'Optional tag shown in the top-right corner of product cards (e.g. 12V–24V DC, IP67).'
+    }),
+    defineField({
+      name: 'availabilityLabel',
+      title: 'Availability Status Label',
+      type: 'string',
+      initialValue: 'Available for Commercial Deployment'
+    }),
+    defineField({
+      name: 'showcaseBadgeText',
+      title: 'Homepage Showcase Badge Label (Optional)',
+      type: 'string'
+    }),
+    defineField({
+      name: 'showcaseBadgeColor',
+      title: 'Homepage Showcase Badge Hex Color (Optional)',
+      type: 'string'
+    }),
+    defineField({
       name: 'inStock',
       title: 'Available for Fleet Supply',
       type: 'boolean',
@@ -107,17 +167,55 @@ export default defineType({
       initialValue: false
     }),
     defineField({
+      name: 'published',
+      title: 'Published on Website',
+      type: 'boolean',
+      initialValue: true
+    }),
+    defineField({
+      name: 'seo',
+      title: 'Product SEO & Social Sharing Metadata',
+      type: 'object',
+      options: { collapsible: true, collapsed: true },
+      fields: [
+        defineField({ name: 'metaTitle', title: 'SEO Page Title', type: 'string' }),
+        defineField({ name: 'metaDescription', title: 'Meta Description', type: 'text', rows: 2 }),
+        defineField({ name: 'metaKeywords', title: 'SEO Keywords', type: 'string' }),
+        defineField({ name: 'ogTitle', title: 'Open Graph Title', type: 'string' }),
+        defineField({ name: 'ogDescription', title: 'Open Graph Description', type: 'text', rows: 2 }),
+        defineField({ name: 'ogImage', title: 'Social Share Image', type: 'image', options: { hotspot: true } }),
+        defineField({ name: 'canonicalUrl', title: 'Canonical URL (Optional)', type: 'url' }),
+        defineField({ name: 'noIndex', title: 'Exclude from Search Engines (noindex)', type: 'boolean', initialValue: false })
+      ]
+    }),
+    defineField({
       name: 'sortOrder',
       title: 'Display Order',
       type: 'number',
       initialValue: 0
     })
   ],
+  orderings: [
+    {
+      title: 'Display Order',
+      name: 'sortOrderAsc',
+      by: [{ field: 'sortOrder', direction: 'asc' }, { field: 'name', direction: 'asc' }]
+    }
+  ],
   preview: {
     select: {
       title: 'name',
-      subtitle: 'category.title',
+      categoryTitle: 'category.title',
+      published: 'published',
       media: 'primaryImage'
+    },
+    prepare({ title, categoryTitle, published, media }) {
+      const status = published === false ? 'Hidden' : 'Published';
+      return {
+        title: title || 'Unnamed Product',
+        subtitle: `${categoryTitle || 'Uncategorized'} • ${status}`,
+        media
+      };
     }
   }
 });

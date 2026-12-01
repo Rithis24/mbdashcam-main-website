@@ -4,35 +4,42 @@ import {
   ArrowLeft,
   ShoppingBag,
   Check,
-  FileText,
   Download,
-  Share2,
-  CheckCircle,
-  Truck,
-  Phone,
-  ShieldCheck,
-  Play,
   Video,
   ExternalLink
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { useCatalogData } from '../cms/catalogService';
+import SeoManager from '../components/SeoManager';
+import { useCatalogData, findProductByIdentifier } from '../cms/catalogService';
+import { useSiteContent } from '../cms/siteContentService';
+import { useMediaSupportContent } from '../cms/mediaSupportService';
+
+function resolveEmbedUrl(rawUrl) {
+  const val = String(rawUrl || '').trim();
+  if (!val) return '';
+  if (val.includes('/embed/')) return val;
+  const ytMatch = val.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+  if (ytMatch?.[1]) {
+    return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}`;
+  }
+  return val;
+}
 
 export default function ProductDetailPage({ onOpenOrder }) {
   const { productId } = useParams();
   const { products, loading } = useCatalogData();
+  const { siteSettings } = useSiteContent();
+  const { videos } = useMediaSupportContent();
 
-  const matchedProduct = products.find(
-    (p) => String(p.slug) === String(productId) || String(p.id) === String(productId)
-  );
-  const product = matchedProduct || products[0];
+  const product = findProductByIdentifier(products, productId);
 
-  const galleryImages =
-    product?.gallery && product.gallery.length > 0
-      ? product.gallery
-      : [product?.thumbnail || product?.image];
+  const galleryImages = product
+    ? (product.gallery && product.gallery.length > 0
+        ? product.gallery
+        : [product.thumbnail || product.image])
+    : [];
 
-  const primaryImage = galleryImages[0];
+  const primaryImage = galleryImages[0] || '';
   const [activeImage, setActiveImage] = useState(primaryImage);
 
   useEffect(() => {
@@ -41,7 +48,7 @@ export default function ProductDetailPage({ onOpenOrder }) {
     }
   }, [productId, product?.slug, primaryImage]);
 
-  if (loading && !matchedProduct) {
+  if (loading && !product) {
     return (
       <div className="product-detail-page" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 20px' }}>
         <div style={{ textAlign: 'center', color: '#64748b', fontSize: '0.9375rem', fontWeight: 600 }}>
@@ -51,59 +58,84 @@ export default function ProductDetailPage({ onOpenOrder }) {
     );
   }
 
-  // Related products from same category
-  const relatedProducts = products
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 3);
+  if (!product) {
+    return (
+      <div className="product-detail-page" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '64px 20px', backgroundColor: '#ffffff' }}>
+        <SeoManager title={`Product Not Found — ${siteSettings.companyName || 'MB Automotives India'}`} />
+        <div style={{ maxWidth: '500px', textAlign: 'center' }}>
+          <span className="section-eyebrow">CATALOGUE ITEM NOT FOUND</span>
+          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f172a', marginBottom: '12px' }}>
+            Hardware Model Not Available
+          </h1>
+          <p style={{ color: '#64748b', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '24px' }}>
+            The requested product could not be found or has been unpublished. Browse our complete hardware catalog below.
+          </p>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link to="/products" className="btn btn-primary">
+              <ArrowLeft size={16} />
+              <span>Browse All Products</span>
+            </Link>
+            <Link to="/" className="btn btn-secondary">
+              <span>Return Homepage</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-  // Determine relevant operational demo video based on category/slug
-  const getDemoVideo = () => {
-    const cat = (product.category || '').toLowerCase();
-    const slug = (product.slug || '').toLowerCase();
+  const relatedProducts =
+    Array.isArray(product.relatedProducts) && product.relatedProducts.length > 0
+      ? product.relatedProducts.slice(0, 3)
+      : products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3);
 
-    if (cat.includes('dms') || cat.includes('driver') || slug.includes('dms')) {
+  const matchedCmsVideo = (() => {
+    if (product.demoVideo && (product.demoVideo.src || product.demoVideo.embedUrl)) {
       return {
-        title: 'MB AI DMS & Forward ADAS Dual-Sensor Commercial Vehicle Test',
-        badge: 'AI NEURAL FIELD TEST',
-        embedUrl: 'https://www.youtube-nocookie.com/embed/7hPq2V_2Wb0',
-        externalUrl: 'https://www.youtube.com/watch?v=7hPq2V_2Wb0',
-        desc: 'Real-time demonstration of edge computer vision evaluating driver eye blink rate, microsleep, head position, and forward obstacle detection with instant cabin alerts.'
+        ...product.demoVideo,
+        embedUrl: resolveEmbedUrl(product.demoVideo.embedUrl)
       };
     }
-    if (cat.includes('bike') || slug.includes('bike')) {
+    if (product.demoVideoUrl) {
+      const isDirectMp4 = /\.mp4(\?|$)/i.test(product.demoVideoUrl);
       return {
-        title: 'MB Bike Black Box Smart — Monsoon IP67 Waterproof & High Vibration Road Test',
-        badge: 'TWO-WHEELER ROAD TRIAL',
-        embedUrl: 'https://www.youtube-nocookie.com/embed/fJ9rUzIMcZQ',
-        externalUrl: 'https://www.youtube.com/watch?v=fJ9rUzIMcZQ',
-        desc: 'Testing dual front and rear high-speed lenses under intense monsoon downpour and engine vibration damping on commercial two-wheelers.'
+        title: `${product.title || product.name} — Field Demonstration`,
+        badge: 'FIELD DEMONSTRATION',
+        type: isDirectMp4 ? 'local' : 'external',
+        src: isDirectMp4 ? product.demoVideoUrl : '',
+        embedUrl: isDirectMp4 ? '' : resolveEmbedUrl(product.demoVideoUrl),
+        externalUrl: product.demoVideoUrl,
+        desc: product.shortDescription || ''
       };
     }
-    if (cat.includes('sensor') || slug.includes('sensor') || slug.includes('radar')) {
-      return {
-        title: 'MB Commercial Reversing Radar — Warehouse Bay Blind Spot Docking Test',
-        badge: 'ULTRASONIC RADAR TEST',
-        embedUrl: 'https://www.youtube-nocookie.com/embed/0T3649xYyoc',
-        externalUrl: 'https://www.youtube.com/watch?v=0T3649xYyoc',
-        desc: 'Depot docking demonstration of heavy commercial freight trailer proximity radar with graduated audible frequency warnings and driver cabin LED meter.'
-      };
+    if (Array.isArray(videos) && videos.length > 0) {
+      const catLower = (product.category || '').toLowerCase();
+      const matched =
+        videos.find((v) => catLower && String(v.category || '').toLowerCase().includes(catLower.split(' ')[0])) ||
+        videos[0];
+      if (matched && (matched.src || matched.embedUrl)) {
+        return matched;
+      }
     }
-    // Default to Bus / Fleet MDVR
-    return {
-      title: 'MB Bus Black Box Smart — 4G Live Telematics & Cloud CMS Field Stream',
-      badge: '4G LIVE FLEET TELEMATICS',
-      embedUrl: 'https://www.youtube-nocookie.com/embed/5qap5aO4i9A',
-      externalUrl: 'https://www.youtube.com/watch?v=5qap5aO4i9A',
-      desc: 'Real-time 4G cloud telematics showing synchronized road and in-cabin Full HD video transmission to centralized web dispatch CMS.'
-    };
-  };
-
-  const demoVideo = getDemoVideo();
+    return null;
+  })();
 
   const title = product.title || product.name;
+  const catalogFallbackUrl = siteSettings.defaultCatalogUrl || '/assets/docs/MB-Catalogue.pdf';
+  const specSheetUrl = product.brochureUrl || catalogFallbackUrl;
+  const availabilityLabel =
+    product.availabilityLabel ||
+    (product.inStock === false ? 'Made to Order / Project Supply' : 'Available for Commercial Deployment');
 
   return (
     <div className="product-detail-page">
+      <SeoManager
+        seo={product.seo}
+        title={`${title} | ${siteSettings.companyName || 'MB Automotives India'}`}
+        description={product.shortDescription || product.fullDescription}
+        ogType="product"
+      />
+
       {/* Breadcrumb Navigation */}
       <div style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '14px 0' }}>
         <div className="container" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8125rem', color: '#64748b' }}>
@@ -139,7 +171,7 @@ export default function ProductDetailPage({ onOpenOrder }) {
               >
                 <img
                   src={activeImage}
-                  alt={title}
+                  alt={product.imageAlt || title}
                   style={{
                     maxHeight: '320px',
                     maxWidth: '100%',
@@ -148,7 +180,6 @@ export default function ProductDetailPage({ onOpenOrder }) {
                 />
               </div>
 
-              {/* Thumbnails row */}
               {galleryImages.length > 1 && (
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                   {galleryImages.map((img, idx) => (
@@ -166,7 +197,7 @@ export default function ProductDetailPage({ onOpenOrder }) {
                         cursor: 'pointer'
                       }}
                     >
-                      <img src={img} alt="Thumbnail" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                      <img src={img} alt={product.galleryAlts?.[idx] || `${title} view ${idx + 1}`} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                     </button>
                   ))}
                 </div>
@@ -177,8 +208,10 @@ export default function ProductDetailPage({ onOpenOrder }) {
             <div>
               <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
                 <span className="badge badge-blue">{product.category}</span>
-                <span className="badge badge-slate">DC 9V–36V Commercial Protection</span>
-                <span className="badge badge-emerald">Available for Commercial Deployment</span>
+                {(product.cardBadgeText || product.modelNumber) && (
+                  <span className="badge badge-slate">{product.cardBadgeText || product.modelNumber}</span>
+                )}
+                <span className="badge badge-emerald">{availabilityLabel}</span>
               </div>
 
               <h1 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.375rem)', fontWeight: 800, color: '#0f172a', lineHeight: 1.2, marginBottom: '16px' }}>
@@ -246,7 +279,7 @@ export default function ProductDetailPage({ onOpenOrder }) {
                       Pricing Structure
                     </span>
                     <strong style={{ fontSize: '1.125rem', color: '#0f172a' }}>
-                      Place an Order / Dealer Pricing
+                      {product.pricingType || 'Place an Order / Dealer Pricing'}
                     </strong>
                   </div>
                   <span className="badge badge-blue">Official B2B Fleet Supply</span>
@@ -263,7 +296,7 @@ export default function ProductDetailPage({ onOpenOrder }) {
                   </button>
 
                   <a
-                    href={product.brochureUrl || '/assets/docs/MB-Catalogue.pdf'}
+                    href={specSheetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary btn-lg"
@@ -278,86 +311,102 @@ export default function ProductDetailPage({ onOpenOrder }) {
         </div>
       </section>
 
-      {/* Operational Field Demonstration Section */}
-      <section className="section" style={{ backgroundColor: '#070c18', color: '#ffffff', padding: '56px 0', borderTop: '1px solid #1e293b' }}>
-        <div className="container">
-          <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <span className="section-eyebrow section-eyebrow-dark">LIVE FIELD FOOTAGE</span>
-                <h3 style={{ fontSize: '1.625rem', fontWeight: 800, color: '#ffffff', margin: '4px 0 0 0' }}>
-                  Operational Video Demonstration
-                </h3>
+      {/* Operational Field Demonstration Section (only shown when playable CMS video exists) */}
+      {matchedCmsVideo && (matchedCmsVideo.src || matchedCmsVideo.embedUrl) && (
+        <section className="section" style={{ backgroundColor: '#070c18', color: '#ffffff', padding: '56px 0', borderTop: '1px solid #1e293b' }}>
+          <div className="container">
+            <div style={{ maxWidth: '960px', margin: '0 auto' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
+                <div>
+                  <span className="section-eyebrow section-eyebrow-dark">LIVE FIELD FOOTAGE</span>
+                  <h3 style={{ fontSize: '1.625rem', fontWeight: 800, color: '#ffffff', margin: '4px 0 0 0' }}>
+                    Operational Video Demonstration
+                  </h3>
+                </div>
+                <Link
+                  to="/video-gallery"
+                  className="btn btn-secondary"
+                  style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', color: '#38bdf8', borderColor: '#38bdf8' }}
+                >
+                  <Video size={16} />
+                  <span>Explore All {videos.length || ''} Videos</span>
+                </Link>
               </div>
-              <Link
-                to="/video-gallery"
-                className="btn btn-secondary"
-                style={{ backgroundColor: 'rgba(255, 255, 255, 0.08)', color: '#38bdf8', borderColor: '#38bdf8' }}
+
+              <div
+                style={{
+                  backgroundColor: '#000000',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  border: '1px solid #1e293b',
+                  boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)'
+                }}
               >
-                <Video size={16} />
-                <span>Explore All 8 Videos</span>
-              </Link>
-            </div>
-
-            {/* Video Player Card */}
-            <div
-              style={{
-                backgroundColor: '#000000',
-                borderRadius: '16px',
-                overflow: 'hidden',
-                border: '1px solid #1e293b',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)'
-              }}
-            >
-              <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', backgroundColor: '#000000' }}>
-                <iframe
-                  src={demoVideo.embedUrl}
-                  title={demoVideo.title}
-                  style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-
-              <div style={{ padding: '24px', backgroundColor: '#0c121e', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-                <div style={{ maxWidth: '640px' }}>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '8px' }}>
-                    <span className="badge badge-blue" style={{ fontSize: '0.71875rem' }}>{demoVideo.badge}</span>
-                    <span style={{ fontSize: '0.71875rem', color: '#f87171', fontWeight: 700 }}>• YOUTUBE STREAM</span>
-                  </div>
-                  <h4 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#ffffff', margin: '0 0 6px 0' }}>
-                    {demoVideo.title}
-                  </h4>
-                  <p style={{ fontSize: '0.84375rem', color: '#94a3b8', margin: 0, lineHeight: 1.5 }}>
-                    {demoVideo.desc}
-                  </p>
+                <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', backgroundColor: '#000000' }}>
+                  {matchedCmsVideo.type === 'local' && matchedCmsVideo.src ? (
+                    <video
+                      controls
+                      playsInline
+                      poster={matchedCmsVideo.poster}
+                      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'contain' }}
+                    >
+                      <source src={matchedCmsVideo.src} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <iframe
+                      src={matchedCmsVideo.embedUrl}
+                      title={matchedCmsVideo.title}
+                      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  )}
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <a
-                    href={demoVideo.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-secondary"
-                    style={{ fontSize: '0.8125rem', padding: '8px 16px', backgroundColor: '#0f172a', borderColor: '#334155', color: '#ffffff' }}
-                  >
-                    <span>Watch on YouTube</span>
-                    <ExternalLink size={14} />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => onOpenOrder && onOpenOrder(product)}
-                    className="btn btn-primary"
-                    style={{ fontSize: '0.8125rem', padding: '8px 16px' }}
-                  >
-                    <span>Request Quotation</span>
-                  </button>
+                <div style={{ padding: '24px', backgroundColor: '#0c121e', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+                  <div style={{ maxWidth: '640px' }}>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '8px' }}>
+                      <span className="badge badge-blue" style={{ fontSize: '0.71875rem' }}>{matchedCmsVideo.badge || 'FIELD TEST'}</span>
+                      <span style={{ fontSize: '0.71875rem', color: matchedCmsVideo.type === 'local' ? '#38bdf8' : '#f87171', fontWeight: 700 }}>
+                        • {matchedCmsVideo.type === 'local' ? 'HOSTED VIDEO VAULT' : 'YOUTUBE STREAM'}
+                      </span>
+                    </div>
+                    <h4 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#ffffff', margin: '0 0 6px 0' }}>
+                      {matchedCmsVideo.title}
+                    </h4>
+                    <p style={{ fontSize: '0.84375rem', color: '#94a3b8', margin: 0, lineHeight: 1.5 }}>
+                      {matchedCmsVideo.desc}
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    {matchedCmsVideo.externalUrl && (
+                      <a
+                        href={matchedCmsVideo.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary"
+                        style={{ fontSize: '0.8125rem', padding: '8px 16px', backgroundColor: '#0f172a', borderColor: '#334155', color: '#ffffff' }}
+                      >
+                        <span>Watch Stream</span>
+                        <ExternalLink size={14} />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onOpenOrder && onOpenOrder(product)}
+                      className="btn btn-primary"
+                      style={{ fontSize: '0.8125rem', padding: '8px 16px' }}
+                    >
+                      <span>Request Quotation</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Related Products Section */}
       {relatedProducts.length > 0 && (

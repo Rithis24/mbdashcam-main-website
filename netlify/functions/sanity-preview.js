@@ -7,7 +7,7 @@ import { createClient } from '@sanity/client';
  */
 export const PREVIEW_QUERIES = {
   products: `
-    *[_type == "product"] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
+    *[_type == "product" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
       _id,
       name,
       "slug": slug.current,
@@ -19,10 +19,44 @@ export const PREVIEW_QUERIES = {
       specs,
       features,
       "brochureUrl": brochurePdf.asset->url,
+      "demoVideo": demoVideo->{
+        _id,
+        title,
+        type,
+        badge,
+        category,
+        duration,
+        desc,
+        poster,
+        "videoFileUrl": videoFile.asset->url,
+        embedUrl,
+        externalUrl
+      },
+      demoVideoUrl,
+      "relatedProducts": relatedProducts[]->{
+        _id,
+        name,
+        "slug": slug.current,
+        shortDescription,
+        primaryImage,
+        specs,
+        features,
+        cardBadgeText,
+        "category": category->{
+          title,
+          "slug": slug.current
+        }
+      },
+      cardBadgeText,
+      availabilityLabel,
+      showcaseBadgeText,
+      showcaseBadgeColor,
       inStock,
       isTrending,
       isNewLaunch,
       isUpcoming,
+      published,
+      seo,
       sortOrder,
       "category": category->{
         _id,
@@ -36,13 +70,17 @@ export const PREVIEW_QUERIES = {
     }
   `,
   categories: `
-    *[_type == "productCategory"] | order(coalesce(sortOrder, 9999) asc, title asc) {
+    *[_type == "productCategory" && published != false] | order(coalesce(sortOrder, 9999) asc, title asc) {
       _id,
       title,
       "slug": slug.current,
       description,
       icon,
       coverImage,
+      browseActionLabel,
+      featuredOnHome,
+      published,
+      seo,
       sortOrder
     }
   `,
@@ -52,12 +90,23 @@ export const PREVIEW_QUERIES = {
       companyName,
       legalEntity,
       tagline,
+      website,
+      portalWebsite,
       operatingSince,
       logo,
       logoIcon,
+      footerLogo,
+      aboutHeroImage,
+      "defaultCatalogUrl": coalesce(defaultCatalogDocument->file.asset->url, defaultCatalogDocument->externalUrl, defaultCatalogUrl),
+      announcementBar,
       contact,
       headquarters,
+      locations,
       homepageQuickLinks,
+      headerSettings,
+      footerSettings,
+      orderModalSettings,
+      utilityLabels,
       seoDefaults
     }
   `,
@@ -80,7 +129,7 @@ export const PREVIEW_QUERIES = {
     }
   `,
   channelPartners: `
-    *[_type == "channelPartner"] | order(coalesce(sortOrder, 9999) asc, name asc) {
+    *[_type == "channelPartner" && published != false] | order(coalesce(sortOrder, 9999) asc, name asc) {
       _id,
       name,
       category,
@@ -88,36 +137,47 @@ export const PREVIEW_QUERIES = {
       description,
       logo,
       websiteUrl,
+      published,
       sortOrder
     }
   `,
   certificates: `
-    *[_type == "certificate"] | order(coalesce(sortOrder, 9999) asc, title asc) {
+    *[_type == "certificate" && published != false] | order(coalesce(sortOrder, 9999) asc, title asc) {
       _id,
       title,
       issuingAuthority,
       badgeImage,
       "documentUrl": documentPdf.asset->url,
       registrationNumber,
+      issueDate,
+      expiryDate,
       description,
+      published,
       sortOrder
     }
   `,
   downloadItems: `
-    *[_type == "downloadItem"] | order(_createdAt desc) {
+    *[_type == "downloadItem" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
       _id,
       title,
       category,
       "fileUrl": file.asset->url,
       "fileOriginalName": file.asset->originalFilename,
       "fileSizeBytes": file.asset->size,
+      externalUrl,
       fileSize,
+      badge,
+      badgeColor,
+      formatLabel,
       description,
-      version
+      highlights,
+      version,
+      published,
+      sortOrder
     }
   `,
   videoRecords: `
-    *[_type == "videoRecord"] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
+    *[_type == "videoRecord" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt desc) {
       _id,
       title,
       type,
@@ -132,37 +192,106 @@ export const PREVIEW_QUERIES = {
       embedUrl,
       externalUrl,
       keyPoints,
+      featuredOnHome,
+      published,
       sortOrder
     }
   `,
   faqItems: `
-    *[_type == "faqItem"] | order(coalesce(sortOrder, 9999) asc, _createdAt asc) {
+    *[_type == "faqItem" && published != false] | order(coalesce(sortOrder, 9999) asc, _createdAt asc) {
       _id,
       question,
       category,
       answer,
+      published,
       sortOrder
     }
   `,
-  homePage: `
-    *[_type == "page" && slug.current in coalesce($slugs, ["home", "/"])][0] {
+  applications: `
+    *[_type == "applicationCase" && published != false] | order(coalesce(sortOrder, 9999) asc, title asc) {
       _id,
       title,
       "slug": slug.current,
+      tagline,
+      badge,
+      icon,
+      image,
+      challenges,
+      solution,
+      ctaLabel,
+      sortOrder,
+      published,
+      "recommendedProducts": recommendedProducts[]->{
+        _id,
+        name,
+        "slug": slug.current,
+        "category": category->title,
+        primaryImage
+      }
+    }
+  `,
+  homePage: `
+    *[_type == "page" && slug.current in coalesce($slugs, ["home", "/"])] | order(_updatedAt desc)[0] {
+      _id,
+      title,
+      "slug": slug.current,
+      isSystemRoute,
       seo,
       sections[] {
         ...,
-        _type == "heroSliderSection" => {
+        image,
+        slides[] {
           ...,
-          slides[] {
-            ...,
-            image
-          }
+          image,
+          foregroundImage
         },
-        _type == "aboutSection" => {
+        features[] {
           ...,
           image
+        },
+        categories[] {
+          ...,
+          image
+        },
+        archiveCards[] {
+          ...,
+          image
+        },
+        cards[] {
+          ...,
+          image,
+          "documentUrl": coalesce(documentRef->file.asset->url, documentRef->externalUrl)
+        },
+        "secondaryDocumentUrl": coalesce(secondaryDocument->file.asset->url, secondaryDocument->externalUrl),
+        "supportingDocumentUrl": coalesce(supportingDocument->file.asset->url, supportingDocument->externalUrl),
+        trendingProducts[]-> {
+          _id, name, "slug": slug.current, modelNumber, shortDescription, fullDescription, primaryImage, gallery, specs, features, showcaseBadgeText, showcaseBadgeColor, "category": category->{ _id, title, "slug": slug.current }
+        },
+        newLaunchProducts[]-> {
+          _id, name, "slug": slug.current, modelNumber, shortDescription, fullDescription, primaryImage, gallery, specs, features, showcaseBadgeText, showcaseBadgeColor, "category": category->{ _id, title, "slug": slug.current }
+        },
+        upcomingProducts[]-> {
+          _id, name, "slug": slug.current, modelNumber, shortDescription, fullDescription, primaryImage, gallery, specs, features, showcaseBadgeText, showcaseBadgeColor, "category": category->{ _id, title, "slug": slug.current }
         }
+      }
+    }
+  `,
+  pageBySlug: `
+    *[_type == "page" && slug.current in $slugs] | order(_updatedAt desc)[0] {
+      _id,
+      title,
+      "slug": slug.current,
+      isSystemRoute,
+      seo,
+      sections[] {
+        ...,
+        image,
+        cards[] {
+          ...,
+          image,
+          "documentUrl": coalesce(documentRef->file.asset->url, documentRef->externalUrl)
+        },
+        "supportingDocumentUrl": coalesce(supportingDocument->file.asset->url, supportingDocument->externalUrl)
       }
     }
   `,

@@ -22,6 +22,13 @@ export default defineType({
       title: 'Official Logo / Emblem Badge',
       type: 'image',
       options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alternative Text',
+          type: 'string'
+        })
+      ],
       validation: (Rule) => Rule.required()
     }),
     defineField({
@@ -36,10 +43,26 @@ export default defineType({
       type: 'string'
     }),
     defineField({
+      name: 'issueDate',
+      title: 'Issue Date (Optional)',
+      type: 'string'
+    }),
+    defineField({
+      name: 'expiryDate',
+      title: 'Expiry / Valid Until Date (Optional)',
+      type: 'string'
+    }),
+    defineField({
       name: 'description',
       title: 'Compliance Scope & Details',
       type: 'text',
       rows: 3
+    }),
+    defineField({
+      name: 'published',
+      title: 'Published on Website',
+      type: 'boolean',
+      initialValue: true
     }),
     defineField({
       name: 'sortOrder',
@@ -59,7 +82,16 @@ export default defineType({
     select: {
       title: 'title',
       subtitle: 'issuingAuthority',
+      published: 'published',
       media: 'badgeImage'
+    },
+    prepare({ title, subtitle, published, media }) {
+      const status = published === false ? 'Hidden' : 'Published';
+      return {
+        title: title || 'Certificate',
+        subtitle: `${subtitle || 'Accreditation'} • ${status}`,
+        media
+      };
     }
   }
 });

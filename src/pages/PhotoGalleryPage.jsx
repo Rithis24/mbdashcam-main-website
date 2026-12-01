@@ -11,10 +11,15 @@ import {
   Wrench,
   CheckCircle
 } from 'lucide-react';
+import SeoManager from '../components/SeoManager';
 import { useGalleryContent, PHOTO_GALLERY_FILTER_TABS } from '../cms/galleryService';
+import { usePageContent } from '../cms/pageContentService';
+import { useSiteContent } from '../cms/siteContentService';
 
 export default function PhotoGalleryPage({ onOpenOrder }) {
   const { photos } = useGalleryContent();
+  const { banner, seo } = usePageContent(['photo-gallery', '/photo-gallery', 'gallery-photos']);
+  const { siteSettings } = useSiteContent();
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [lightboxImage, setLightboxImage] = useState(null);
 
@@ -27,6 +32,11 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
 
   return (
     <div className="photo-gallery-page">
+      <SeoManager
+        seo={seo}
+        title={`Photo & Installation Gallery — ${siteSettings.companyName || 'MB Automotives India'}`}
+        description={banner?.subtitle || ''}
+      />
       {/* Lightbox Modal */}
       {lightboxImage && (
         <div
@@ -121,12 +131,15 @@ export default function PhotoGalleryPage({ onOpenOrder }) {
         }}
       >
         <div className="container">
-          <div className="section-eyebrow section-eyebrow-dark">FIELD INSTALLATIONS & HARDWARE RIG</div>
+          <div className="section-eyebrow section-eyebrow-dark">
+            {banner?.eyebrow || 'FIELD INSTALLATIONS & HARDWARE RIG'}
+          </div>
           <h1 style={{ fontSize: 'clamp(2rem, 3.5vw, 2.75rem)', fontWeight: 800, color: '#ffffff', marginBottom: '12px', lineHeight: 1.2 }}>
-            Photo & Chassis Installation Gallery
+            {banner?.heading || 'Photo & Chassis Installation Gallery'}
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '1.0625rem', maxWidth: '780px', lineHeight: 1.6, marginBottom: '24px' }}>
-            Photographic evidence of commercial fleet deployments across India: concealed wiring conduits, coach body mountings, driver alertness sensor alignment, and weather-sealed radar integration.
+            {banner?.subtitle ||
+              'Photographic evidence of commercial fleet deployments across India: concealed wiring conduits, coach body mountings, driver alertness sensor alignment, and weather-sealed radar integration.'}
           </p>
 
           {/* Gallery Switcher Pills */}

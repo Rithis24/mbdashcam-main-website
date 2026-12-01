@@ -29,22 +29,25 @@ export default function ProductCard({ product, onOpenOrder }) {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          gap: '8px',
           zIndex: 2
         }}
       >
         <span className="badge badge-blue">
           {product.category || 'Automotive Grade'}
         </span>
-        <span className="badge badge-slate" style={{ fontSize: '0.6875rem' }}>
-          9V–36V DC
-        </span>
+        {(product.cardBadgeText || product.modelNumber) && (
+          <span className="badge badge-slate" style={{ fontSize: '0.6875rem' }}>
+            {product.cardBadgeText || product.modelNumber}
+          </span>
+        )}
       </div>
 
       {/* Product Image Stage */}
       <Link to={`/product/${productId}`} className="product-card-media" style={{ height: '180px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', overflow: 'hidden' }}>
         <img
           src={image}
-          alt={title}
+          alt={product.imageAlt || title}
           loading="lazy"
           style={{
             maxHeight: '100%',
